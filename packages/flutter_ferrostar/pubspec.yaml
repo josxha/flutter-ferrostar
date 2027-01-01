@@ -1,6 +1,7 @@
 name: flutter_ferrostar
 description: "Turn-by-turn navigation widgets for Flutter with the Ferrostar engine, for any map: instructions, lanes, progress, voice and rerouting."
 version: 0.1.0-dev.1
+publish_to: none
 repository: https://github.com/josxha/flutter-ferrostar
 issue_tracker: https://github.com/josxha/flutter-ferrostar/issues
 

@@ -13,7 +13,7 @@ workspace.
   - `hook/build.dart`: downloads the library listed in `hook/prebuilt.dart`,
     or builds it with `local_build: true`, which this workspace sets.
   - `lib/assets/`: the WebAssembly module, built by `tool/build_web.sh`. Not in
-    git, but in the package on pub.dev.
+    git.
 - `packages/flutter_ferrostar`: `NavigationController` and the widgets, for any
   map. No dependency on a map package or a design library.
 - `packages/maplibre_ferrostar`: `NavigationLayer` and `NavigationView` on
@@ -30,7 +30,6 @@ workspace.
   - `assets/salzburg.json`: a response of Valhalla, for the first route and the
     integration test.
 - `screenshots/` of the Flutter packages: the images of their README files.
-  pub.dev shows them too, as they are in the `pubspec.yaml`.
 
 ## Commands
 
@@ -63,7 +62,7 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 - **The `ferrostar` crate is pinned to an exact version**, because its JSON is
   not a stable API.
 - **The WebAssembly module is not in git.** CI builds it for the web tests and
-  for the release on pub.dev. A Flutter app that uses the package from git or a
+  the example app. A Flutter app that uses the package from git or a
   path has to run `tool/build_web.sh` once, also for other platforms: Flutter
   stops if an asset is missing, and a hook can't build web files.
 - **Each package exports the one below it**, so an app needs one dependency and
@@ -82,20 +81,10 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 
 ## Releasing
 
-1. If the crate changed, raise the version of `rust/Cargo.toml` and push the tag
-   `native-v{version}` with it. `native.yml` publishes the libraries. The crate
-   has its own version, and stays a `-dev` version as long as the packages are.
-2. Run `dart tool/update_prebuilt.dart native-v{version}` and commit
-   `hook/prebuilt.dart`.
-3. Publish `ferrostar`, then `flutter_ferrostar`, then `maplibre_ferrostar`. The
-   first version of each is published by hand, as pub.dev needs the package to
-   exist for automated publishing: run `tool/build_web.sh`, then
-   `dart pub publish` in each package.
-
-`publish.yml` can publish a package from the tag `{package}-v{version}`, and
-builds the WebAssembly module for `ferrostar`. Its tags are commented out until
-the packages exist. To turn it on, enable automated publishing on pub.dev with
-the tag pattern `{package}-v{{version}}`, then restore the tags.
+The packages are not published (`publish_to: none`). The `README.md` says why.
+There is no release of the native library either, so an app that uses the
+packages from git or a path needs `local_build: true` and rustup. `native.yml`
+builds the library for all targets.
 
 ## Conventions
 

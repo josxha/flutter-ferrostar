@@ -1,6 +1,7 @@
 name: maplibre_ferrostar
 description: "Turn-by-turn navigation map for Flutter with the Ferrostar engine and MapLibre: route, user, camera and instructions."
 version: 0.1.0-dev.1
+publish_to: none
 repository: https://github.com/josxha/flutter-ferrostar
 issue_tracker: https://github.com/josxha/flutter-ferrostar/issues
 
