@@ -58,8 +58,12 @@ jobs:
         run: |
           cd dist
           sha256sum * > SHA256SUMS
+          version=${GITHUB_REF_NAME#native-v}
+          prerelease=false
+          # A version such as 0.1.0-dev.1 is a pre-release.
+          if [[ "$version" == *-* ]]; then prerelease=true; fi
           gh release create "$GITHUB_REF_NAME" * --verify-tag --latest=false \
-            --title "Native libraries ${GITHUB_REF_NAME#native-v}" \
+            --prerelease="$prerelease" --title "Native libraries $version" \
             --notes "The libraries that the build hook of the ferrostar package downloads."
         env:
           GH_TOKEN: ${{ github.token }}
