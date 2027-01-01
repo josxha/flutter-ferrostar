@@ -1,0 +1,44 @@
+name: Example app
+
+# Builds the example app for web, and publishes main to GitHub Pages:
+# https://josxha.github.io/flutter-ferrostar/
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build for web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { cache: true }
+      - uses: ./.github/actions/build-web
+      # GitHub Pages serves the app in a folder with the name of the repository.
+      - run: flutter build web --wasm --base-href "/${GITHUB_REPOSITORY#*/}/"
+        working-directory: example
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: example/build/web }
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

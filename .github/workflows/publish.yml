@@ -1,11 +1,16 @@
 name: Publish to pub.dev
 
+# A tag `{package}-v{version}` publishes one package.
 on:
-  push: { tags: ['ferrostar-v[0-9]+.[0-9]+.[0-9]+*'] }
+  push:
+    tags:
+      - 'ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
+      - 'flutter_ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
+      - 'maplibre_ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
 
 jobs:
   publish:
-    name: Publish ferrostar
+    name: Publish
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # setup-dart signs in to pub.dev with the OIDC token.
@@ -13,9 +18,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
+      # The workspace needs Flutter. Its Dart uses the same sign-in.
+      - uses: subosito/flutter-action@v2
+        with: { cache: true }
       - name: Check the version
-        run: grep -qx "version: ${GITHUB_REF_NAME#ferrostar-v}" packages/ferrostar/pubspec.yaml
-      - run: dart pub get
+        id: package
+        run: |
+          package="${GITHUB_REF_NAME%-v*}"
+          grep -qx "version: ${GITHUB_REF_NAME##*-v}" "packages/$package/pubspec.yaml"
+          echo "name=$package" >> "$GITHUB_OUTPUT"
+      - run: flutter pub get
       - uses: ./.github/actions/build-web
+        if: steps.package.outputs.name == 'ferrostar'
       - run: dart pub publish --force
-        working-directory: packages/ferrostar
+        working-directory: packages/${{ steps.package.outputs.name }}

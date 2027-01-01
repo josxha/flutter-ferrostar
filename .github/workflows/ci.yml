@@ -18,8 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # The minimum version.
-      - uses: dart-lang/setup-dart@v1
-        with: { sdk: 3.13.0 }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.47.0, cache: true }
       - run: dart pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: dart analyze --fatal-infos
@@ -32,6 +32,60 @@ jobs:
           dart tool/update_license.dart
           git diff --exit-code packages/ferrostar/LICENSE
 
+  # The widgets and the map, on the minimum and the latest version.
+  flutter:
+    name: Test Flutter ${{ matrix.flutter || 'stable' }}
+    strategy:
+      fail-fast: false
+      matrix: { flutter: [3.47.0, ''] }
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ matrix.flutter }}', cache: true }
+      # GTK, a software renderer and a virtual display for the map.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev libepoxy-dev \
+            libvulkan1 libvulkan-dev mesa-vulkan-drivers xvfb
+      # Flutter needs the web files of the engine on every platform. These
+      # builds don't use them, so they can be empty.
+      - run: |
+          mkdir -p packages/ferrostar/lib/assets
+          touch packages/ferrostar/lib/assets/ferrostar_dart{.js,_bg.wasm}
+        shell: bash
+      - run: flutter pub get
+      - run: flutter test
+        working-directory: packages/flutter_ferrostar
+      - run: xvfb-run -a flutter test integration_test/navigation_test.dart -d linux
+        working-directory: example
+
+  # Phones need the libraries of the engine for other processors.
+  mobile:
+    name: Build the example for ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # One ABI, as the Rust builds of all of them fill the disk of the runner.
+          - { platform: Android, os: ubuntu-latest, command: apk --debug --target-platform android-arm64 }
+          - { platform: iOS, os: macos-latest, command: ios --debug --no-codesign }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { cache: true }
+      # Flutter needs the web files of the engine on every platform. These
+      # builds don't use them, so they can be empty.
+      - run: |
+          mkdir -p packages/ferrostar/lib/assets
+          touch packages/ferrostar/lib/assets/ferrostar_dart{.js,_bg.wasm}
+        shell: bash
+      - run: flutter build ${{ matrix.command }}
+        working-directory: example
+
   test:
     name: Test on ${{ matrix.os }}
     strategy:
@@ -42,7 +96,8 @@ jobs:
     defaults: { run: { working-directory: packages/ferrostar } }
     steps:
       - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with: { cache: true }
       - run: dart pub get
       - run: dart test -p vm
 
@@ -52,7 +107,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with: { cache: true }
       - run: dart pub get
       - uses: ./.github/actions/build-web
       - run: dart test -p chrome -c dart2js,dart2wasm

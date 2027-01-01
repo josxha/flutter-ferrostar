@@ -1,8 +1,8 @@
 name: ferrostar
 description: "Turn-by-turn navigation for Dart and Flutter with the Ferrostar engine: progress, instructions, step advance and off-route detection."
 version: 0.1.0-dev.1
-repository: https://github.com/josxha/dart-ferrostar
-issue_tracker: https://github.com/josxha/dart-ferrostar/issues
+repository: https://github.com/josxha/flutter-ferrostar
+issue_tracker: https://github.com/josxha/flutter-ferrostar/issues
 
 topics: [navigation, routing, maps, ffi]
 

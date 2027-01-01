@@ -6,6 +6,9 @@ environment:
 
 workspace:
   - packages/ferrostar
+  - packages/flutter_ferrostar
+  - packages/maplibre_ferrostar
+  - example
 
 dev_dependencies:
   very_good_analysis: ^10.0.0
