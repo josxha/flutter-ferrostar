@@ -10,4 +10,5 @@ export 'src/initialize.dart';
 export 'src/location.dart';
 export 'src/navigation_session.dart';
 export 'src/route.dart';
+export 'src/simulation.dart';
 export 'src/trip_state.dart';

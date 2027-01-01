@@ -11,7 +11,7 @@ Future<void> main(List<String> args) async {
     exit(64);
   }
   final url =
-      'https://github.com/josxha/dart-ferrostar/releases/download/${args[0]}';
+      'https://github.com/josxha/flutter-ferrostar/releases/download/${args[0]}';
   final client = HttpClient()..findProxy = HttpClient.findProxyFromEnvironment;
   final request = await client.getUrl(Uri.parse('$url/SHA256SUMS'));
   final response = await request.close();

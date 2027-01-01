@@ -1,6 +1,7 @@
 # AGENTS.md
 
-Dart bindings for Ferrostar, in a Dart pub workspace.
+Turn-by-turn navigation with Ferrostar for Dart and Flutter, in a Dart pub
+workspace.
 
 ## Layout
 
@@ -13,16 +14,26 @@ Dart bindings for Ferrostar, in a Dart pub workspace.
     or builds it with `local_build: true`, which this workspace sets.
   - `lib/assets/`: the WebAssembly module, built by `tool/build_web.sh`. Not in
     git, but in the package on pub.dev.
+- `packages/flutter_ferrostar`: `NavigationController` and the widgets, for any
+  map. No dependency on a map package or a design library.
+- `packages/maplibre_ferrostar`: `NavigationLayer` and `NavigationView` on
+  `maplibre`.
+- `example/`: the app of all packages, published to GitHub Pages by
+  `example.yml`. The Flutter packages only have an `example/example.md` that
+  links to it.
 
 ## Commands
 
 ```bash
-dart pub get
+flutter pub get
 dart format .
 dart analyze --fatal-infos
 cd packages/ferrostar && dart test -p vm                         # needs rustup
 tool/build_web.sh              # before the web tests, and after a change in rust/
 cd packages/ferrostar && dart test -p chrome -c dart2js,dart2wasm
+cd packages/flutter_ferrostar && flutter test
+cd example && flutter test integration_test/navigation_test.dart -d linux  # or another device
+cd example && flutter build web --wasm                           # after tool/build_web.sh
 cd packages/ferrostar/rust && cargo fmt && cargo clippy --all-targets -- -D warnings
 dart tool/update_license.dart  # after a change of Cargo.lock
 ```
@@ -42,6 +53,14 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 - **The WebAssembly module is not in git.** CI builds it for the web tests and
   for the release on pub.dev. An app that uses the package from git or a path
   has to run `tool/build_web.sh` for web, because a hook can't build web files.
+- **Each package exports the one below it**, so an app needs one dependency and
+  one import.
+- **GPS, speech and routing requests are not in the packages.** They would add
+  plugins that not every app wants. The packages take a stream of locations and
+  callbacks, and the example shows an implementation.
+- **The user layer waits for its arrow image.** `UserLocationLayer` of `maplibre`
+  0.5.0 draws an icon beside the location if it replaces the larger heading
+  cone.
 - **Dart 3.13 and Flutter 3.47 are the minimum**, the same as `maplibre`.
 
 ## Releasing
@@ -50,12 +69,13 @@ dart tool/update_license.dart  # after a change of Cargo.lock
    `rust/Cargo.toml`. `native.yml` publishes the libraries.
 2. Run `dart tool/update_prebuilt.dart native-v{version}` and commit
    `hook/prebuilt.dart`.
-3. Push the tag `ferrostar-v{version}` with the version of
-   `packages/ferrostar/pubspec.yaml`. `publish.yml` builds the WebAssembly
-   module and publishes the package. This needs automated publishing with the
-   tag pattern `ferrostar-v{{version}}` on pub.dev, which is only possible once
-   the package exists. Publish the first version by hand: run
-   `tool/build_web.sh`, then `dart pub publish` in `packages/ferrostar`.
+3. Push the tag `{package}-v{version}` with the version of its `pubspec.yaml`:
+   first `ferrostar`, then `flutter_ferrostar`, then `maplibre_ferrostar`.
+   `publish.yml` publishes the package, and builds the WebAssembly module for
+   `ferrostar`. This needs automated publishing with the tag pattern
+   `{package}-v{{version}}` on pub.dev, which is only possible once the package
+   exists. Publish the first versions by hand: run `tool/build_web.sh`, then
+   `dart pub publish` in each package.
 
 ## Conventions
 

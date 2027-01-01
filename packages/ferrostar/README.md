@@ -64,10 +64,17 @@ NavigationConfig(
 )
 ```
 
+### Try it without moving
+
+`simulateDrive(route)` is a stream of locations along the route.
+
 ### What your app does
 
 The package does not request routes, read the GPS, speak, draw a map or keep
-running in the background.
+running in the background. In Flutter,
+[flutter_ferrostar](https://pub.dev/packages/flutter_ferrostar) adds widgets and
+rerouting, and
+[maplibre_ferrostar](https://pub.dev/packages/maplibre_ferrostar) a map.
 
 ## Web
 
