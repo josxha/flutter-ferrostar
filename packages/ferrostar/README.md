@@ -75,9 +75,9 @@ NavigationConfig(
 
 The package does not request routes, read the GPS, speak, draw a map or keep
 running in the background. In Flutter,
-[flutter_ferrostar](https://pub.dev/packages/flutter_ferrostar) adds widgets and
+[flutter_ferrostar](../flutter_ferrostar/) adds widgets and
 rerouting, and
-[maplibre_ferrostar](https://pub.dev/packages/maplibre_ferrostar) a map.
+[maplibre_ferrostar](../maplibre_ferrostar/) a map.
 
 ## Web
 
@@ -85,10 +85,12 @@ Flutter bundles the WebAssembly module (about 850 kB, 290 kB compressed) in web
 apps, and `Ferrostar.ensureInitialized` downloads it. Call it only when the
 user starts the navigation if you want to keep the start of your app small.
 
-## Building from source
+## Installation
 
-The build hook downloads a prebuilt library and checks its SHA-256. To build it
-from source instead, install [rustup](https://rustup.rs) and add this to the
+The package is not on pub.dev, [and this is why](../../README.md). To try it,
+clone the repository, build the WebAssembly module once with
+`tool/build_web.sh`, and depend on the package by its path. The library is built
+from source, so install [rustup](https://rustup.rs) and add this to the
 `pubspec.yaml` of your app or workspace:
 
 ```yaml

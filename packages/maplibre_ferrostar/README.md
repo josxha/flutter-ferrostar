@@ -41,7 +41,7 @@ NavigationView(
 ```
 
 Pass the locations of the device instead of `simulateDrive` for a real trip.
-[flutter_ferrostar](https://pub.dev/packages/flutter_ferrostar) explains
+[flutter_ferrostar](../flutter_ferrostar/) explains
 rerouting, the voice, colors and translations. This package exports it.
 
 ## Your own map

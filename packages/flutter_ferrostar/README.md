@@ -5,7 +5,7 @@ Turn-by-turn navigation widgets for Flutter with the
 
 This is a community package. It is not made by the authors of Ferrostar.
 For a complete navigation on a MapLibre map, use
-[maplibre_ferrostar](https://pub.dev/packages/maplibre_ferrostar).
+[maplibre_ferrostar](../maplibre_ferrostar/).
 
 [Try the example app](https://josxha.github.io/flutter-ferrostar/)
 
@@ -37,7 +37,7 @@ await controller.start(route: route, locations: locations);
 ```
 
 Use `simulateDrive(route)` as the locations to try it without moving.
-[ferrostar](https://pub.dev/packages/ferrostar) explains routes and the
+[ferrostar](../ferrostar/) explains routes and the
 configuration.
 
 ### Rerouting

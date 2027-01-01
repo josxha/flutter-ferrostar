@@ -117,5 +117,3 @@ jobs:
       - uses: ./.github/actions/build-web
       - run: dart test -p chrome -c dart2js,dart2wasm
         working-directory: packages/ferrostar
-      - run: dart pub publish --dry-run
-        working-directory: packages/ferrostar
