@@ -5,10 +5,13 @@ import 'package:flutter_ferrostar/src/navigation_button.dart';
 import 'package:flutter_ferrostar/src/navigation_controller.dart';
 import 'package:flutter_ferrostar/src/navigation_labels.dart';
 import 'package:flutter_ferrostar/src/navigation_style.dart';
+import 'package:flutter_ferrostar/src/speed_limit_sign.dart';
+import 'package:flutter_ferrostar/src/step_list.dart';
 import 'package:flutter_ferrostar/src/trip_progress_bar.dart';
 
 /// Everything above the map of a navigation: the next maneuver, the progress
-/// of the trip, the road, and buttons for the voice and the camera.
+/// of the trip, the road, the speed limit, and buttons for the voice and the
+/// camera. A tap on the maneuver shows the next steps.
 ///
 /// Put it above any map in a [Stack], with the size of the map. Gestures
 /// between its parts go to the map.
@@ -25,6 +28,10 @@ class const NavigationOverlay({
   /// see the whole route. Without it, there is no button for that.
   final ValueChanged<bool>? onFollowingChanged,
 
+  /// Called with how many levels to zoom, 1 or -1. Without it, there are no
+  /// buttons for that. A small screen doesn't have them either.
+  final ValueChanged<double>? onZoom,
+
   /// Called when the user ends the navigation. Without it, there is no button
   /// for that.
   final VoidCallback? onEnd,
@@ -34,61 +41,91 @@ class const NavigationOverlay({
 
   /// The texts.
   final NavigationLabels labels = const NavigationLabels(),
-}) extends StatelessWidget {
-  /// From this width on, the panels are beside the map.
-  static const double _wide = 700;
+}) extends StatefulWidget {
+  /// Whether the panels are beside the map instead of above and below it, as
+  /// on a tablet or a phone in landscape.
+  static bool _isWide(Size size) =>
+      size.width >= 700 || (size.width >= 560 && size.width > size.height);
+
   static const double _panelWidth = 380;
   static const double _margin = 12;
+
+  /// From this height on, there is space for the zoom buttons below the
+  /// banner.
+  static const double _tall = 560;
 
   /// How much of a map of [size] the overlay covers at each side, to keep the
   /// user and the route in the rest. [safeArea] is the [MediaQueryData.padding]
   /// around the map.
   static EdgeInsets coveredBy(Size size, {EdgeInsets safeArea = .zero}) =>
       safeArea +
-      (size.width >= _wide
+      (_isWide(size)
           ? const .only(left: _panelWidth + 2 * _margin)
           : const .only(top: 165, bottom: 80));
 
   @override
+  State<NavigationOverlay> createState() => _NavigationOverlayState();
+}
+
+class _NavigationOverlayState extends State<NavigationOverlay> {
+  bool _showsSteps = false;
+
+  @override
   Widget build(BuildContext context) => SafeArea(
-    minimum: const .all(_margin),
+    minimum: const .all(NavigationOverlay._margin),
     child: LayoutBuilder(
       builder: (context, constraints) => ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) =>
-            _build(isWide: constraints.maxWidth + 2 * _margin >= _wide),
+        listenable: widget.controller,
+        builder: (context, _) => _build(
+          isWide: NavigationOverlay._isWide(
+            const EdgeInsets.all(
+              NavigationOverlay._margin,
+            ).inflateSize(constraints.biggest),
+          ),
+          isTall: constraints.maxHeight >= NavigationOverlay._tall,
+        ),
       ),
     ),
   );
 
-  Widget _build({required bool isWide}) {
+  Widget _build({required bool isWide, required bool isTall}) {
+    final NavigationOverlay(:controller, :style, :labels) = widget;
     final state = controller.state;
     final banner = InstructionBanner(
       state: state,
       isRerouting: controller.isRerouting,
+      isExpanded: _showsSteps,
+      onExpandedChanged: (isExpanded) =>
+          setState(() => _showsSteps = isExpanded),
       style: style,
       labels: labels,
     );
     final progress = TripProgressBar(
       state: state,
-      onEnd: onEnd,
+      onEnd: widget.onEnd,
       style: style,
       labels: labels,
     );
-    final buttons = _buildButtons();
+    final buttons = _buildButtons(hasZoom: isWide || isTall);
     final roadName = _buildRoadName();
+    final speedLimit = _buildSpeedLimit();
 
     if (isWide) {
       return Row(
         crossAxisAlignment: .start,
         children: [
           SizedBox(
-            width: _panelWidth,
+            width: NavigationOverlay._panelWidth,
             child: Column(
               mainAxisAlignment: .spaceBetween,
-              children: [banner, progress],
+              spacing: 12,
+              children: [
+                Flexible(child: banner),
+                progress,
+              ],
             ),
           ),
+          Padding(padding: const .only(left: 12), child: speedLimit),
           Expanded(
             child: Align(alignment: .bottomCenter, child: roadName),
           ),
@@ -96,12 +133,29 @@ class const NavigationOverlay({
         ],
       );
     }
+    // The steps cover the map.
+    if (_showsSteps &&
+        !controller.isRerouting &&
+        state is TripNavigating &&
+        state.deviation is! OffRoute &&
+        StepList.lengthOf(state) > 0) {
+      return Column(
+        mainAxisAlignment: .spaceBetween,
+        spacing: 12,
+        children: [
+          Flexible(child: banner),
+          progress,
+        ],
+      );
+    }
     return Column(
-      crossAxisAlignment: .end,
       spacing: 12,
       children: [
         banner,
-        buttons,
+        Row(
+          crossAxisAlignment: .start,
+          children: [?speedLimit, const Spacer(), buttons],
+        ),
         const Spacer(),
         if (roadName != null)
           Padding(
@@ -114,9 +168,15 @@ class const NavigationOverlay({
     );
   }
 
-  Widget _buildButtons() {
+  Widget _buildButtons({required bool hasZoom}) {
+    final NavigationOverlay(
+      :controller,
+      :labels,
+      :isFollowing,
+      :onFollowingChanged,
+      :onZoom,
+    ) = widget;
     final isMuted = controller.isMuted;
-    final onFollowingChanged = this.onFollowingChanged;
     return Column(
       mainAxisSize: .min,
       spacing: 12,
@@ -133,6 +193,18 @@ class const NavigationOverlay({
             label: isFollowing ? labels.overview : labels.recenter,
             onPressed: () => onFollowingChanged(!isFollowing),
           ),
+        if (onZoom != null && hasZoom) ...[
+          _button(
+            icon: .zoomIn,
+            label: labels.zoomIn,
+            onPressed: () => onZoom(1),
+          ),
+          _button(
+            icon: .zoomOut,
+            label: labels.zoomOut,
+            onPressed: () => onZoom(-1),
+          ),
+        ],
       ],
     );
   }
@@ -145,14 +217,29 @@ class const NavigationOverlay({
     icon: icon,
     label: label,
     onPressed: onPressed,
-    backgroundColor: style.surfaceColor,
-    color: style.onSurfaceColor,
+    backgroundColor: widget.style.surfaceColor,
+    color: widget.style.onSurfaceColor,
   );
+
+  /// The speed limit, while the user is on the route.
+  Widget? _buildSpeedLimit() {
+    final NavigationOverlay(:style, :labels) = widget;
+    if (style.speedLimitDesign == null) return null;
+    return switch (widget.controller.state) {
+      TripNavigating(
+        deviation: NoDeviation(),
+        annotation: SegmentAnnotation(:final MaximumSpeed speedLimit),
+      ) =>
+        SpeedLimitSign(speedLimit: speedLimit, style: style, labels: labels),
+      _ => null,
+    };
+  }
 
   /// The road that the user is on, while the map follows.
   Widget? _buildRoadName() {
-    final state = controller.state;
-    if (!isFollowing ||
+    final style = widget.style;
+    final state = widget.controller.state;
+    if (!widget.isFollowing ||
         state is! TripNavigating ||
         state.deviation is! NoDeviation) {
       return null;

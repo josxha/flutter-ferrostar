@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_ferrostar/flutter_ferrostar.dart' hide UserLocation;
 import 'package:maplibre/maplibre.dart';
@@ -40,10 +42,34 @@ class const NavigationView({
   State<NavigationView> createState() => _NavigationViewState();
 }
 
+/// The limits of the zoom buttons while following.
+const double _minZoom = 10;
+const double _maxZoom = 20;
+
 class _NavigationViewState extends State<NavigationView> {
   NavigationCamera _camera = .following;
+  MapController? _map;
+
+  /// How many levels the user zoomed in while following.
+  double _zoomed = 0;
+
+  double get _zoom => widget.zoom + _zoomed;
 
   void _setCamera(NavigationCamera camera) => setState(() => _camera = camera);
+
+  void _zoomBy(double levels) {
+    if (_camera == .following) {
+      final zoom = (_zoom + levels).clamp(_minZoom, _maxZoom);
+      return setState(() => _zoomed = zoom - widget.zoom);
+    }
+    final map = _map;
+    if (map == null) return;
+    // The whole route doesn't stay in view.
+    _setCamera(.free);
+    unawaited(
+      map.animateCamera(.position(zoom: map.getCamera().zoom + levels)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -66,13 +92,14 @@ class _NavigationViewState extends State<NavigationView> {
                 ),
               },
             ),
+            onMapCreated: (map) => _map = map,
             children: [
               NavigationLayer(
                 controller: widget.controller,
                 camera: _camera,
                 onCameraChanged: _setCamera,
                 style: widget.style,
-                zoom: widget.zoom,
+                zoom: _zoom,
                 pitch: widget.pitch,
               ),
               ...widget.mapChildren,
@@ -94,6 +121,7 @@ class _NavigationViewState extends State<NavigationView> {
               isFollowing: _camera == .following,
               onFollowingChanged: (isFollowing) =>
                   _setCamera(isFollowing ? .following : .overview),
+              onZoom: _zoomBy,
               onEnd: widget.onEnd,
               style: widget.style,
               labels: widget.labels,

@@ -40,18 +40,44 @@ Use `simulateDrive(route)` as the locations to try it without moving.
 [ferrostar](https://pub.dev/packages/ferrostar) explains routes and the
 configuration.
 
+### Rerouting
+
+The controller calls `requestRoute` when the user leaves the route, at most
+every 10 seconds and only after the user moved 50 m. Change that with
+`rerouteInterval` and `rerouteDistance`, and decide yourself with
+`shouldReroute`. `requestRoute` can also ask the user which route to take, or
+return null to keep the current one.
+
+`replaceRoute` changes the route during the trip, for example to add a stop.
+`advanceToNextStep` goes on to the next step by hand.
+
 ## Widgets
 
 - `NavigationOverlay`: everything above the map, in a layout for phones and one
   for wide screens. `NavigationOverlay.coveredBy` tells how much of the map it
   covers.
-- `InstructionBanner`: the next maneuver with its distance and lanes.
+- `InstructionBanner`: the next maneuver with its distance and lanes. A tap shows
+  the `StepList` with the maneuvers after it.
+- `SpeedLimitSign`: the speed limit of the road.
 - `TripProgressBar`: the time of arrival, and the time and distance left.
 - `ManeuverIcon` and `LaneGuidance`: the arrows on their own.
 
 They need no design library. `NavigationStyle` sets the colors and the text
 style. Extend `NavigationLabels` to translate the texts, and set its `units`
-for miles and feet.
+for miles, feet and mph.
+
+The overlay shows the speed limit if the routing service sends it. Valhalla
+does with this in the request:
+
+```json
+"filters": {
+  "action": "include",
+  "attributes": ["shape_attributes.speed_limit"]
+}
+```
+
+`NavigationStyle(speedLimitDesign: .unitedStates)` shows the American sign, and
+null none.
 
 ## What your app does
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ferrostar/src/annotation.dart';
 import 'package:ferrostar/src/json.dart';
 import 'package:ferrostar/src/location.dart';
 import 'package:ferrostar/src/navigation_session.dart';
@@ -55,10 +56,10 @@ final class const TripNavigating({
   /// The step that the user is on.
   RouteStep? get currentStep => remainingSteps.firstOrNull;
 
-  /// The decoded [annotationJson].
-  Map<String, Object?>? get annotation => switch (annotationJson) {
+  /// The decoded [annotationJson], such as the speed limit.
+  SegmentAnnotation? get annotation => switch (annotationJson) {
     null => null,
-    final json => jsonDecode(json) as Json?,
+    final json => SegmentAnnotation(jsonDecode(json) as Json),
   };
 }
 

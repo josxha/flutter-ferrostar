@@ -11,6 +11,12 @@ enum NavigationIcon {
   /// A route between two points.
   overview(_paintOverview),
 
+  /// A plus.
+  zoomIn(_paintZoomIn),
+
+  /// A minus.
+  zoomOut(_paintZoomOut),
+
   /// A speaker with sound waves.
   sound(_paintSound),
 
@@ -137,6 +143,14 @@ void _paintOverview(Canvas canvas, Color color) {
       paint,
     );
 }
+
+void _paintZoomIn(Canvas canvas, Color color) {
+  _paintZoomOut(canvas, color);
+  canvas.drawLine(const Offset(12, 5), const Offset(12, 19), _stroke(color));
+}
+
+void _paintZoomOut(Canvas canvas, Color color) =>
+    canvas.drawLine(const Offset(5, 12), const Offset(19, 12), _stroke(color));
 
 void _paintSound(Canvas canvas, Color color) {
   _paintSpeaker(canvas, color);

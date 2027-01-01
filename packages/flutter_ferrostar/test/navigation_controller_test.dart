@@ -122,6 +122,98 @@ void main() {
     expect(controller.state, isA<TripNavigating>());
   });
 
+  test('asks the app whether to request a new route', () async {
+    final deviations = <RouteDeviation>[];
+    var requests = 0;
+    final controller = NavigationController(
+      requestRoute: (_, _) async {
+        requests++;
+        return null;
+      },
+      shouldReroute: (state) {
+        deviations.add(state.deviation);
+        return deviations.length > 1;
+      },
+    );
+    addTearDown(controller.dispose);
+    await controller.start(route: createRoute(), locations: locations.stream);
+    await send(0, 0);
+    expect(deviations, isEmpty);
+    // On the second step.
+    for (var i = 0; i < 2; i++) {
+      await send(0.009, 0.005);
+    }
+    expect(deviations.single, isA<OffStepOnRoute>());
+    expect(requests, 0);
+    await send(0.009, 0.005);
+    expect(requests, 1);
+  });
+
+  test('requests no second route from the same place', () async {
+    var requests = 0;
+    final controller = NavigationController(
+      rerouteInterval: .zero,
+      requestRoute: (_, _) async {
+        requests++;
+        return null;
+      },
+    );
+    addTearDown(controller.dispose);
+    await controller.start(route: createRoute(), locations: locations.stream);
+    await send(0, 0);
+    for (var i = 0; i < 4; i++) {
+      await send(0, 1);
+    }
+    expect(requests, 1);
+    await send(0, 1.0004);
+    expect(requests, 1);
+    await send(0, 1.0005);
+    expect(requests, 2);
+  });
+
+  test('replaces the route and ignores the one on its way', () async {
+    final answer = Completer<NavigationRoute?>();
+    final controller = NavigationController(
+      requestRoute: (_, _) => answer.future,
+    );
+    addTearDown(controller.dispose);
+    expect(() => controller.replaceRoute(createRoute()), throwsStateError);
+    await controller.start(route: createRoute(), locations: locations.stream);
+    await send(0, 0);
+    await send(0, 1);
+    await send(0, 1);
+    expect(controller.isRerouting, isTrue);
+
+    final route = createRoute(lng: 1);
+    controller.replaceRoute(route);
+    expect(controller.isRerouting, isFalse);
+    expect(controller.route, route);
+    answer.complete(createRoute(lng: 2));
+    await pumpEventQueue();
+    expect(controller.route, route);
+    await send(0.001, 1);
+    final state = controller.state! as TripNavigating;
+    expect(state.deviation, isA<NoDeviation>());
+  });
+
+  test('goes on to the next step by hand', () async {
+    final controller = NavigationController();
+    addTearDown(controller.dispose);
+    await controller.start(route: createRoute(), locations: locations.stream);
+    controller.advanceToNextStep();
+    expect(controller.state, isNull);
+    await send(0, 0);
+    controller.advanceToNextStep();
+    final state = controller.state! as TripNavigating;
+    expect(state.currentStep!.roadName, 'East Road');
+    controller
+      ..advanceToNextStep()
+      ..advanceToNextStep();
+    expect(controller.state, isA<TripComplete>());
+    controller.advanceToNextStep();
+    expect(locations.hasListener, isFalse);
+  });
+
   test('ignores an answer after the trip ended', () async {
     final answer = Completer<NavigationRoute?>();
     final controller = NavigationController(

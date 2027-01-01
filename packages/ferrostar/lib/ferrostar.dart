@@ -4,6 +4,7 @@
 /// the locations of the user to a `NavigationSession`.
 library;
 
+export 'src/annotation.dart';
 export 'src/config.dart';
 export 'src/exception.dart';
 export 'src/initialize.dart';

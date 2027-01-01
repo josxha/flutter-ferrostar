@@ -19,6 +19,7 @@ NavigationRoute createRoute({double lng = 0}) {
         distance: 1000,
         duration: 100,
         instruction: 'Go north',
+        annotations: const ['{"maxspeed":{"speed":50,"unit":"km/h"}}'],
         roadName: 'North Road',
         visualInstructions: const [
           VisualInstruction(

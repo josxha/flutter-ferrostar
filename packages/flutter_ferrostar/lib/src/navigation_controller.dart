@@ -10,6 +10,9 @@ typedef RouteRequest = Future<NavigationRoute?> Function(
   List<Waypoint> waypoints,
 );
 
+/// Decides in which [state] to request a new route.
+typedef RerouteCondition = bool Function(TripNavigating state);
+
 /// Navigates along a route with the locations of the user.
 ///
 /// It notifies its listeners whenever the trip changes, and requests a new
@@ -19,18 +22,29 @@ class NavigationController extends ChangeNotifier {
   new({
     this.config,
     this.requestRoute,
+    this.shouldReroute = isOffRoute,
     this.onSpokenInstruction,
     this.onError,
     this.rerouteInterval = const Duration(seconds: 10),
+    this.rerouteDistance = 50,
   });
+
+  /// The default of [shouldReroute]: whether the user is away from the whole
+  /// route.
+  static bool isOffRoute(TripNavigating state) => state.deviation is OffRoute;
 
   /// When a step is done and when the user is off the route, by default
   /// suited for driving.
   final NavigationConfig? config;
 
   /// Requests a new route while the user is off the current one. Without it,
-  /// the controller keeps the route.
+  /// the controller keeps the route. To offer a choice of routes, let the user
+  /// choose one in here.
   final RouteRequest? requestRoute;
+
+  /// Whether to call [requestRoute] now, by default [isOffRoute]. It is only
+  /// asked while the user is not on the current step of the route.
+  final RerouteCondition shouldReroute;
 
   /// Called once for each instruction to speak, unless [isMuted].
   final ValueChanged<SpokenInstruction>? onSpokenInstruction;
@@ -41,6 +55,11 @@ class NavigationController extends ChangeNotifier {
 
   /// How long to wait between two calls of [requestRoute].
   final Duration rerouteInterval;
+
+  /// How many meters the user has to move between two calls of
+  /// [requestRoute], as the answer would be the same. After an error, the next
+  /// call only waits for the [rerouteInterval].
+  final double rerouteDistance;
 
   NavigationSession? _session;
   StreamSubscription<UserLocation>? _subscription;
@@ -54,8 +73,11 @@ class NavigationController extends ChangeNotifier {
   /// The time since the last call of [requestRoute].
   Stopwatch? _sinceReroute;
 
-  /// Counts the calls of [start] and [stop], so that what an earlier trip
-  /// still waits for doesn't change the current one.
+  /// Where the last call of [requestRoute] started, unless it failed.
+  GeographicCoordinate? _reroutedAt;
+
+  /// Counts the calls of [start], [stop] and [replaceRoute], so that what an
+  /// earlier route still waits for doesn't change the current one.
   int _trip = 0;
 
   /// The state of the trip, or null before the first location and after
@@ -104,11 +126,35 @@ class NavigationController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Goes on with [route] from the current location, for example after the user
+  /// added a stop. It also replaces a route that is on its way.
+  ///
+  /// Throws a [StateError] if there is no trip, and a [FerrostarException] if
+  /// the engine rejects the [route].
+  void replaceRoute(NavigationRoute route) {
+    if (_session == null) throw StateError('There is no trip.');
+    _setRoute(route);
+    _trip++;
+    _isRerouting = false;
+    notifyListeners();
+  }
+
+  /// Goes on to the next step, whatever [NavigationConfig.stepAdvance] says.
+  /// On the last step, this ends the trip.
+  ///
+  /// It does nothing before the first location and after the arrival.
+  void advanceToNextStep() {
+    final session = _session;
+    if (session == null || session.state == null) return;
+    _onState(session.advanceToNextStep());
+  }
+
   /// Ends the trip and forgets its [state] and [route].
   void stop() {
     _trip++;
     _endSession();
     _sinceReroute = null;
+    _reroutedAt = null;
     _spokenId = null;
     if (_route == null) return;
     _route = null;
@@ -135,12 +181,18 @@ class NavigationController extends ChangeNotifier {
   void _onLocation(UserLocation location) {
     final session = _session;
     if (session == null) return;
-    final state = _state = session.state == null
-        ? session.start(location)
-        : session.update(location);
+    _onState(
+      session.state == null
+          ? session.start(location)
+          : session.update(location),
+    );
+  }
+
+  void _onState(TripState state) {
+    _state = state;
     switch (state) {
       case TripNavigating():
-        if (state.deviation is OffRoute) unawaited(_reroute(state));
+        if (state.deviation is! NoDeviation) unawaited(_reroute(state));
         _speak(state.spokenInstruction);
       case TripComplete():
         _endSession();
@@ -154,13 +206,29 @@ class NavigationController extends ChangeNotifier {
     if (!_isMuted) onSpokenInstruction?.call(instruction);
   }
 
+  /// Replaces the session by one for [route], at the same location.
+  void _setRoute(NavigationRoute route) {
+    final session = NavigationSession(route: route, config: config);
+    _session?.dispose();
+    _session = session;
+    _route = route;
+    if (_state case final state?) _state = session.start(state.userLocation);
+  }
+
   Future<void> _reroute(TripNavigating state) async {
     final requestRoute = this.requestRoute;
     if (requestRoute == null || _isRerouting) return;
     if (_sinceReroute case final last? when last.elapsed < rerouteInterval) {
       return;
     }
+    final location = state.userLocation.coordinate;
+    if (_reroutedAt case final last?
+        when last.distanceTo(location) < rerouteDistance) {
+      return;
+    }
+    if (!shouldReroute(state)) return;
     _sinceReroute = Stopwatch()..start();
+    _reroutedAt = location;
     _isRerouting = true;
     final trip = _trip;
     bool isCurrent() => !_isDisposed && trip == _trip && _session != null;
@@ -170,13 +238,11 @@ class NavigationController extends ChangeNotifier {
         state.remainingWaypoints,
       );
       if (!isCurrent() || route == null) return;
-      final session = NavigationSession(route: route, config: config);
-      _session?.dispose();
-      _session = session;
-      _route = route;
-      _state = session.start(_state!.userLocation);
+      _setRoute(route);
     } on Object catch (error, stackTrace) {
-      if (isCurrent()) _reportError(error, stackTrace);
+      if (!isCurrent()) return;
+      _reroutedAt = null;
+      _reportError(error, stackTrace);
     } finally {
       if (isCurrent()) {
         _isRerouting = false;
