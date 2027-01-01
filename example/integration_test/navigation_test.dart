@@ -10,7 +10,7 @@ void main() {
 
   testWidgets('follows the drive on the map until the arrival', (tester) async {
     await Ferrostar.ensureInitialized();
-    final route = await loadDemoRoute();
+    final route = await loadExampleRoute();
     final controller = NavigationController();
     addTearDown(controller.dispose);
     await controller.start(

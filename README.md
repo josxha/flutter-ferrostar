@@ -5,6 +5,13 @@ Turn-by-turn navigation for Dart and Flutter with the
 
 [Try the example app](https://josxha.github.io/flutter-ferrostar/)
 
+<img src="docs/screenshots/start.webp" width="250" alt="Options before the start">
+<img src="docs/screenshots/navigation.webp" width="250" alt="Navigation through a roundabout">
+<img src="docs/screenshots/terrain.webp" width="250" alt="Navigation on imagery with 3D terrain">
+
+_© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [VersaTiles](https://versatiles.org),
+[Mapterhorn](https://mapterhorn.com/attribution)_
+
 | Package                                            | Content                                                                 | Needs          |
 |----------------------------------------------------|-------------------------------------------------------------------------|----------------|
 | [ferrostar](packages/ferrostar/)                   | The engine: routes, trip state, simulated drives                        | Dart           |
@@ -14,6 +21,6 @@ Turn-by-turn navigation for Dart and Flutter with the
 Each package exports the one before it, so an app needs only one of them.
 
 [example](example/) is an app with all of them. It plans routes with the public
-Valhalla server of FOSSGIS, which is for demos only.
+servers of FOSSGIS, which are for demos and non-commercial use only.
 
 See [AGENTS.md](AGENTS.md) for how the repository works.
