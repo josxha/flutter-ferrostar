@@ -15,8 +15,8 @@ CI publishes it to
 <https://josxha.github.io/flutter-ferrostar/>.
 
 <p>
-  <img src="../docs/screenshots/start.webp" width="240" alt="Options before the start">
-  <img src="../docs/screenshots/wide.webp" width="500" alt="Navigation on a wide screen">
+  <img src="../docs/screenshots/start.webp" width="176" alt="Options before the start">
+  <img src="../docs/screenshots/wide.webp" width="541" alt="Navigation on a wide screen">
 </p>
 
 _© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
