@@ -41,6 +41,7 @@ flutter run
   OSRM returns no texts, so the app writes the instructions itself and has no
   voice for them.
 - `lib/device_locations.dart`: the locations of `geolocator`.
+- `lib/voice.dart`: speaks with the best voice of the browser or the device.
 - `lib/navigation_page.dart`: the navigation with rerouting and a voice.
 
 `assets/salzburg.json` is a response of the Valhalla server, made from

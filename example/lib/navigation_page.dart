@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:ferrostar_example/routing.dart';
 import 'package:ferrostar_example/trip_options.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:ferrostar_example/voice.dart';
 import 'package:maplibre_ferrostar/maplibre_ferrostar.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +19,7 @@ class const NavigationPage({
 }
 
 class _NavigationPageState extends State<NavigationPage> {
-  final _tts = FlutterTts();
+  late final _voice = Voice(widget.options.language.tag);
   late final NavigationController _controller = NavigationController(
     config: widget.options.mode.config,
     requestRoute: (from, waypoints) => requestRoute(
@@ -28,7 +27,8 @@ class _NavigationPageState extends State<NavigationPage> {
       widget.options,
       course: from.course,
     ),
-    onSpokenInstruction: (instruction) => unawaited(_speak(instruction.text)),
+    onSpokenInstruction: (instruction) =>
+        unawaited(_voice.speak(instruction.text)),
     onError: (error, _) => _showError(error),
   );
 
@@ -42,7 +42,7 @@ class _NavigationPageState extends State<NavigationPage> {
   @override
   void dispose() {
     _controller.dispose();
-    unawaited(_stopSpeaking());
+    unawaited(_voice.stop());
     super.dispose();
   }
 
@@ -58,21 +58,7 @@ class _NavigationPageState extends State<NavigationPage> {
   }
 
   void _onTrip() {
-    if (_controller.isMuted) unawaited(_stopSpeaking());
-  }
-
-  // flutter_tts has no Linux version.
-  Future<void> _speak(String text) async {
-    try {
-      await _tts.setLanguage(widget.options.language.tag);
-      await _tts.speak(text);
-    } on MissingPluginException catch (_) {}
-  }
-
-  Future<void> _stopSpeaking() async {
-    try {
-      await _tts.stop();
-    } on MissingPluginException catch (_) {}
+    if (_controller.isMuted) unawaited(_voice.stop());
   }
 
   void _showError(Object error) {
