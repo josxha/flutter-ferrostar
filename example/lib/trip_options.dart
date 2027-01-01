@@ -10,8 +10,8 @@ typedef RouteOptions = ({
 
 /// The public routing services of the app, which need no key.
 ///
-/// They are for demos and light, non-commercial use, with at most one request
-/// per second. Run your own server or pay for a service in your app.
+/// They are for light use only, see the notice of `requestRoute`. Run your own
+/// server or pay for a service in your app.
 enum RoutingService {
   /// https://valhalla.openstreetmap.de
   valhalla('Valhalla', hasVoice: true),

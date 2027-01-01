@@ -158,13 +158,16 @@ class const StartPanel({
         onChanged: (service) => onChanged(settings.copyWith(service: service)),
       ),
       Text(
-        'A free server of FOSSGIS with OpenStreetMap data, for demos and '
-        'non-commercial use only. Use another server in your app.',
+        'A server with OpenStreetMap data that volunteers of FOSSGIS run for '
+        'light use. Use your own or a paid service in your app.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
       const Wrap(
         children: [
-          _Link('Terms', 'https://routing.openstreetmap.de/about.html'),
+          _Link(
+            'Terms',
+            'https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/',
+          ),
           _Link('© OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
           _Link('Fix the map', 'https://www.openstreetmap.org/fixthemap'),
         ],

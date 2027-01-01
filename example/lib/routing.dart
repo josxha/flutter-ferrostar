@@ -10,9 +10,11 @@ import 'package:maplibre_ferrostar/maplibre_ferrostar.dart';
 /// Requests a route over [points], or returns null if there is none. The user
 /// moves in the direction [course], if it is known.
 ///
-/// NOTICE: The servers are run by volunteers of FOSSGIS for demos and light,
-/// non-commercial use, with at most one request per second. Don't use them in
-/// production: https://routing.openstreetmap.de/about.html
+/// NOTICE: Volunteers of FOSSGIS run the servers for light use: on average 10
+/// requests per minute over all users of an app, and at most one per second.
+/// Commercial use is only allowed where routing is not an essential part, so
+/// use your own server or a paid service in an app for navigation:
+/// https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/
 ///
 /// To spare the servers, the app keeps the latest routes until it closes.
 Future<NavigationRoute?> requestRoute(

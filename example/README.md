@@ -30,8 +30,14 @@ flutter run
 - `lib/start_page.dart`: the options. `lib/trip_options.dart` lists the routes,
   maps, services and languages.
 - `lib/routing.dart`: requests routes from the public Valhalla and OSRM servers
-  of FOSSGIS, and keeps them in memory. The servers are for demos and light,
-  non-commercial use only, so host your own or use another service in your app.
+  of FOSSGIS, and keeps them in memory. Volunteers run the servers
+  for light use. Their
+  [terms](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/)
+  allow an average of 10 requests per minute over all users of an app, and
+  commercial use only where routing is not an essential part of it. They ask for
+  the attribution, a link to <https://www.openstreetmap.org/fixthemap> and an
+  email address of the operator on the website. An app for navigation should use
+  its own server or a paid service.
   OSRM returns no texts, so the app writes the instructions itself and has no
   voice for them.
 - `lib/device_locations.dart`: the locations of `geolocator`.

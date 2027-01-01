@@ -23,6 +23,8 @@ _© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [Vers
 Each package exports the one before it, so an app needs only one of them.
 
 [example](example/) is an app with all of them. It plans routes with the public
-servers of FOSSGIS, which are for demos and non-commercial use only.
+servers of FOSSGIS, which are for light use only. Read their
+[terms of use](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/)
+before you use them in your app.
 
 See [AGENTS.md](AGENTS.md) for how the repository works.
