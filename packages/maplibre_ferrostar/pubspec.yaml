@@ -6,6 +6,12 @@ issue_tracker: https://github.com/josxha/flutter-ferrostar/issues
 
 topics: [navigation, routing, maps, maplibre]
 
+screenshots:
+  - description: Navigation on imagery with 3D terrain
+    path: screenshots/terrain.webp
+  - description: Navigation on a wide screen
+    path: screenshots/wide.webp
+
 platforms:
   android:
   ios:

@@ -29,7 +29,8 @@ workspace.
     `lib/device_locations.dart` has the GPS, `lib/voice.dart` the speech.
   - `assets/salzburg.json`: a response of Valhalla, for the first route and the
     integration test.
-- `docs/screenshots/`: the images of the README files.
+- `screenshots/` of the Flutter packages and the example: the images of the README
+  files. pub.dev shows those in the `pubspec.yaml`.
 
 ## Commands
 
