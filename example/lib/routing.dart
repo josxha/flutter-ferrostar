@@ -91,6 +91,10 @@ Future<NavigationRoute?> _requestValhalla(
       'shape_format': 'polyline6',
       'banner_instructions': true,
       'voice_instructions': true,
+      'filters': {
+        'action': 'include',
+        'attributes': ['shape_attributes.speed_limit'],
+      },
     }),
   );
   final body = _bodyOf(response);

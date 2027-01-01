@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:ferrostar/src/json.dart';
 import 'package:meta/meta.dart';
 
@@ -16,6 +18,17 @@ final class const GeographicCoordinate(
 
   /// The JSON of the engine.
   Json toJson() => {'lat': lat, 'lng': lng};
+
+  /// The distance to [other] in meters, on a sphere.
+  double distanceTo(GeographicCoordinate other) {
+    const radians = pi / 180;
+    final sinLat = sin((other.lat - lat) * radians / 2);
+    final sinLng = sin((other.lng - lng) * radians / 2);
+    final h =
+        sinLat * sinLat +
+        cos(lat * radians) * cos(other.lat * radians) * sinLng * sinLng;
+    return 2 * 6371008.8 * asin(min(1, sqrt(h)));
+  }
 
   @override
   bool operator ==(Object other) =>

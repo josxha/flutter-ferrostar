@@ -15,4 +15,6 @@ export 'src/navigation_controller.dart';
 export 'src/navigation_labels.dart';
 export 'src/navigation_overlay.dart';
 export 'src/navigation_style.dart';
+export 'src/speed_limit_sign.dart';
+export 'src/step_list.dart';
 export 'src/trip_progress_bar.dart';

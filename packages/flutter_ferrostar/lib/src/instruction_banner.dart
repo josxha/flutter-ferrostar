@@ -4,8 +4,13 @@ import 'package:flutter_ferrostar/src/lane_guidance.dart';
 import 'package:flutter_ferrostar/src/maneuver_icon.dart';
 import 'package:flutter_ferrostar/src/navigation_labels.dart';
 import 'package:flutter_ferrostar/src/navigation_style.dart';
+import 'package:flutter_ferrostar/src/step_list.dart';
 
 /// The next maneuver of [state], with its distance and the lanes to take.
+///
+/// With [onExpandedChanged], a tap shows the steps after it. The list then
+/// takes the height that it gets, so limit it, for example with a [Flexible]
+/// in a [Column].
 class const InstructionBanner({
   /// The state of the trip, or null before the first location.
   required final TripState? state,
@@ -15,6 +20,13 @@ class const InstructionBanner({
   /// Whether a new route is on its way.
   final bool isRerouting = false,
 
+  /// Whether to show the [StepList] below the next maneuver.
+  final bool isExpanded = false,
+
+  /// Called with the new value of [isExpanded] when the user taps the banner.
+  /// Without it, the user can't show the next steps.
+  final ValueChanged<bool>? onExpandedChanged,
+
   /// The colors and text styles.
   final NavigationStyle style = const NavigationStyle(),
 
@@ -22,34 +34,96 @@ class const InstructionBanner({
   final NavigationLabels labels = const NavigationLabels(),
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    liveRegion: true,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: style.bannerColor,
-        borderRadius: .circular(16),
-        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8)],
-      ),
-      child: Padding(
-        padding: const .all(16),
-        child: switch (state) {
-          _ when isRerouting => _message(labels.rerouting),
-          null => _message(labels.waitingForLocation),
-          TripComplete() => _message(labels.arrived, type: .arrive),
-          final TripNavigating state => _instruction(state),
-        },
-      ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: style.bannerColor,
+      borderRadius: .circular(16),
+      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8)],
+    ),
+    child: switch (state) {
+      _ when isRerouting => _message(labels.rerouting),
+      null => _message(labels.waitingForLocation),
+      TripComplete() => _message(labels.arrived, type: .arrive),
+      TripNavigating(deviation: OffRoute()) => _message(labels.offRoute),
+      final TripNavigating state => _steps(state),
+    },
+  );
+
+  Widget _steps(TripNavigating state) {
+    final onExpandedChanged = this.onExpandedChanged;
+    if (StepList.lengthOf(state) == 0) return _current(_instruction(state));
+    void toggle() => onExpandedChanged?.call(!isExpanded);
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        if (onExpandedChanged == null)
+          _current(_instruction(state))
+        else
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              behavior: .opaque,
+              excludeFromSemantics: true,
+              onTap: toggle,
+              child: Stack(
+                children: [
+                  _current(
+                    _instruction(state),
+                    onTap: toggle,
+                    tapHint: isExpanded ? labels.hideSteps : labels.showSteps,
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 6,
+                    child: Center(child: _handle()),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (isExpanded)
+          Flexible(
+            child: Padding(
+              padding: const .symmetric(horizontal: 16),
+              child: StepList(state: state, style: style, labels: labels),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Shows that there is more to see.
+  Widget _handle() => Container(
+    width: 32,
+    height: 4,
+    decoration: BoxDecoration(
+      color: style.onBannerColor.withValues(alpha: 0.5),
+      borderRadius: .circular(2),
     ),
   );
 
-  Widget _message(String text, {ManeuverType? type}) => Row(
-    spacing: 16,
-    children: [
-      if (type != null)
-        ManeuverIcon(type: type, size: 40, color: style.onBannerColor),
-      Expanded(child: Text(text, style: _text(20, .w600))),
-    ],
+  /// What screen readers read whenever it changes.
+  Widget _current(Widget child, {VoidCallback? onTap, String? tapHint}) =>
+      Semantics(
+        container: true,
+        liveRegion: true,
+        button: onTap == null ? null : true,
+        onTap: onTap,
+        onTapHint: tapHint,
+        child: Padding(padding: const .all(16), child: child),
+      );
+
+  Widget _message(String text, {ManeuverType? type}) => _current(
+    Row(
+      spacing: 16,
+      children: [
+        if (type != null)
+          ManeuverIcon(type: type, size: 40, color: style.onBannerColor),
+        Expanded(child: Text(text, style: _text(20, .w600))),
+      ],
+    ),
   );
 
   Widget _instruction(TripNavigating state) {

@@ -1,6 +1,7 @@
+import 'package:ferrostar/ferrostar.dart';
 import 'package:flutter/foundation.dart';
 
-/// The units of the distances that the widgets show.
+/// The units of the distances and speeds that the widgets show.
 enum DistanceUnits {
   /// Kilometers and meters.
   metric,
@@ -15,7 +16,7 @@ enum DistanceUnits {
 /// instructions come from the routing service, which usually takes a language.
 @immutable
 class const NavigationLabels({
-  /// The units of [distance].
+  /// The units of [distance] and [speed].
   final DistanceUnits units = .metric,
 }) {
   /// Shown in place of the instruction after the arrival.
@@ -23,6 +24,9 @@ class const NavigationLabels({
 
   /// Shown while a new route is on its way.
   String get rerouting => 'Finding a new route';
+
+  /// Shown while the user is off the route and no new one is on its way.
+  String get offRoute => 'Return to the route';
 
   /// Shown before the first location.
   String get waitingForLocation => 'Waiting for your location';
@@ -41,6 +45,33 @@ class const NavigationLabels({
 
   /// The button that follows the user again.
   String get recenter => 'Follow my location';
+
+  /// The button that zooms in.
+  String get zoomIn => 'Zoom in';
+
+  /// The button that zooms out.
+  String get zoomOut => 'Zoom out';
+
+  /// The instruction, which shows the next steps.
+  String get showSteps => 'Show the next steps';
+
+  /// The instruction, which hides the next steps.
+  String get hideSteps => 'Hide the next steps';
+
+  /// On the American speed limit sign, and for screen readers.
+  String get speedLimit => 'Speed limit';
+
+  /// The unit of [speed], for screen readers.
+  String get speedUnit => switch (units) {
+    DistanceUnits.metric => 'km/h',
+    DistanceUnits.imperial => 'mph',
+  };
+
+  /// The number of a [speed] in [units].
+  int speed(MaximumSpeed speed) => speed.valueIn(switch (units) {
+    DistanceUnits.metric => .kilometersPerHour,
+    DistanceUnits.imperial => .milesPerHour,
+  }).round();
 
   /// A distance of [meters].
   String distance(double meters) {

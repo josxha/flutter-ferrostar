@@ -61,6 +61,11 @@ void main() {
     }
 
     await pumpUntil('the camera follows', isNearUser);
+    await tester.tap(find.bySemanticsLabel('Zoom in'));
+    await pumpUntil(
+      'the camera follows closer',
+      () => isNearUser() && map().getCamera().zoom > 17.9,
+    );
     await tester.tap(find.bySemanticsLabel('Show the whole route'));
     await pumpUntil('the whole route', () => map().getCamera().zoom < 15);
     await pumpUntil('the camera is flat', () => map().getCamera().pitch < 1);

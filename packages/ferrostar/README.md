@@ -49,6 +49,9 @@ the request to a routing service.
 for banner and voice instructions, otherwise the route has none. You can also
 create a `NavigationRoute` yourself.
 
+`TripNavigating.annotation` has the speed limit and other data of the road, if
+the service sends annotations.
+
 ### Configuration
 
 `NavigationConfig` decides when a step or a waypoint is done and when the user

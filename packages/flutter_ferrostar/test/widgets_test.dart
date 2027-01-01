@@ -39,6 +39,38 @@ void main() {
     expect(find.text('Waiting for your location'), findsOne);
   });
 
+  testWidgets('InstructionBanner sends the user back to the route', (
+    tester,
+  ) async {
+    final session = NavigationSession(route: createRoute())
+      ..start(locationAt(0, 0))
+      ..update(locationAt(0, 1));
+    addTearDown(session.dispose);
+    await pump(
+      tester,
+      InstructionBanner(state: session.update(locationAt(0, 1))),
+    );
+    expect(find.text('Return to the route'), findsOne);
+  });
+
+  testWidgets('SpeedLimitSign shows the speed in the units of the labels', (
+    tester,
+  ) async {
+    const limit = MaximumSpeed(50, .kilometersPerHour);
+    await pump(tester, const SpeedLimitSign(speedLimit: limit));
+    expect(find.text('50'), findsOne);
+    await pump(
+      tester,
+      const SpeedLimitSign(
+        speedLimit: limit,
+        style: NavigationStyle(speedLimitDesign: .unitedStates),
+        labels: NavigationLabels(units: .imperial),
+      ),
+    );
+    expect(find.text('31'), findsOne);
+    expect(find.text('SPEED\nLIMIT'), findsOne);
+  });
+
   testWidgets('TripProgressBar shows what is left', (tester) async {
     var ended = 0;
     await pump(tester, TripProgressBar(state: state, onEnd: () => ended++));

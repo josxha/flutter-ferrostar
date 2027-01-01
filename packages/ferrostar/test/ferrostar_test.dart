@@ -70,6 +70,21 @@ void main() {
     });
   });
 
+  test('SegmentAnnotation reads the speed limit', () {
+    SpeedLimit? read(Object? json) =>
+        SegmentAnnotation({'maxspeed': json}).speedLimit;
+
+    expect(
+      read({'speed': 50, 'unit': 'km/h'}),
+      const MaximumSpeed(50, .kilometersPerHour),
+    );
+    final mph = read({'speed': 30, 'unit': 'mph'})! as MaximumSpeed;
+    expect(mph.valueIn(.kilometersPerHour), closeTo(48.28, 0.01));
+    expect(read({'none': true}), isA<NoSpeedLimit>());
+    expect(read({'unknown': true}), isNull);
+    expect(read(null), isNull);
+  });
+
   group('NavigationSession', () {
     test('follows the route to the destination', () {
       final session = NavigationSession(route: route);
@@ -112,7 +127,8 @@ void main() {
             ?state.annotation,
       ];
       expect(annotations, isNotEmpty);
-      expect(annotations.first, isNotEmpty);
+      expect(annotations.first.distance, isPositive);
+      expect(annotations.first.speed, isPositive);
     });
 
     test('detects that the user is off the route', () {

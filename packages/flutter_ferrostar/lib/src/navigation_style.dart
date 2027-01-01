@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_ferrostar/src/speed_limit_sign.dart';
 
 /// The colors and text styles of the navigation widgets.
 @immutable
@@ -23,6 +24,9 @@ class const NavigationStyle({
 
   /// The part of the route that the user has done.
   final Color traveledColor = const Color(0xFF9AA5B1),
+
+  /// The sign for the speed limit, or null to show none.
+  final SpeedLimitDesign? speedLimitDesign = .vienna,
 
   /// The base of all text. The widgets set the size and the weight.
   final TextStyle textStyle = const TextStyle(),

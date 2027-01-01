@@ -64,7 +64,7 @@ Iterable<UserLocation> _drive(
     for (var i = 0; i + 1 < step.geometry.length; i++) {
       final from = step.geometry[i];
       final to = step.geometry[i + 1];
-      final length = _distance(from, to);
+      final length = from.distanceTo(to);
       if (length == 0) continue;
       final course = _course(from, to);
       var driven = wait * speed;
@@ -101,16 +101,6 @@ UserLocation _location(
 );
 
 const double _radians = pi / 180;
-
-/// The distance in meters, on a sphere.
-double _distance(GeographicCoordinate a, GeographicCoordinate b) {
-  final sinLat = sin((b.lat - a.lat) * _radians / 2);
-  final sinLng = sin((b.lng - a.lng) * _radians / 2);
-  final h =
-      sinLat * sinLat +
-      cos(a.lat * _radians) * cos(b.lat * _radians) * sinLng * sinLng;
-  return 2 * 6371008.8 * asin(min(1, sqrt(h)));
-}
 
 /// The direction from [a] to [b] in degrees, clockwise from north.
 double _course(GeographicCoordinate a, GeographicCoordinate b) {
