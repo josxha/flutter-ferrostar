@@ -10,15 +10,13 @@ This is a community project. It is not made by the authors of Ferrostar.
 
 ## TL;DR
 
-- **It works, but it will not be published on pub.dev.** A new navigation engine
-  in pure Dart will follow in its own repository. It takes some ideas from
-  Ferrostar, but it is not Ferrostar, so it will have another name.
+- **It works, but it will not be published on pub.dev.**
 - **The hard part is the connection between Dart and Rust, not the navigation.**
   No generator covers Ferrostar on native platforms and web. Own bindings do, but
   every feature takes extra code in Rust and Dart.
-- **The engine is small, and Dart is fast enough for it.** In pure Dart, the same
-  code runs on all platforms, without native libraries or a WebAssembly module.
-- **The price:** improvements of Ferrostar no longer arrive with an update.
+- **The engine is small, and Dart is fast enough for it.** A port to Dart runs the
+  same code on all platforms, without native libraries or a WebAssembly module.
+  The price is that improvements of Ferrostar have to be ported by hand.
 
 Ferrostar itself is a good choice for native Android and iOS apps and for
 websites. Thanks to its authors for the work we could build on and learn from.
@@ -31,9 +29,8 @@ websites. Thanks to its authors for the work we could build on and learn from.
 | [flutter_ferrostar](packages/flutter_ferrostar/)   | Navigation controller with rerouting, and widgets for any map         | Flutter        |
 | [maplibre_ferrostar](packages/maplibre_ferrostar/) | The navigation on a MapLibre map: route, user, camera and the widgets | `maplibre` 0.5 |
 
-The [example app](example/) uses all of them. It
-plans routes with the public servers of FOSSGIS, which are for light use only.
-Read their
+The [example app](example/) uses all of them. It plans routes with the public
+servers of FOSSGIS, which are for light use only. Read their
 [terms of use](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/)
 before you use them in your app.
 
