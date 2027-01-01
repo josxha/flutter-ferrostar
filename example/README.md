@@ -13,14 +13,6 @@ Plans a route and navigates along it. Before the start, choose:
 
 [Try it in your browser](https://josxha.github.io/flutter-ferrostar/)
 
-<p>
-  <img src="screenshots/start.webp" width="176" alt="Options before the start">
-  <img src="../packages/maplibre_ferrostar/screenshots/wide.webp" width="541" alt="Navigation on a wide screen">
-</p>
-
-_© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
-[VersaTiles](https://versatiles.org), [OpenFreeMap](https://openfreemap.org)_
-
 ## Run it
 
 ```bash
