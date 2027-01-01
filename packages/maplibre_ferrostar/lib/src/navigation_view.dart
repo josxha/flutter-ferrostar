@@ -27,6 +27,12 @@ class const NavigationView({
   /// The texts.
   final NavigationLabels labels = const NavigationLabels(),
 
+  /// The zoom while following.
+  final double zoom = 17,
+
+  /// The pitch in degrees while following.
+  final double pitch = 50,
+
   /// Further widgets and layers of the map, above the route.
   final List<Widget> mapChildren = const [],
 }) extends StatefulWidget {
@@ -66,6 +72,8 @@ class _NavigationViewState extends State<NavigationView> {
                 camera: _camera,
                 onCameraChanged: _setCamera,
                 style: widget.style,
+                zoom: widget.zoom,
+                pitch: widget.pitch,
               ),
               ...widget.mapChildren,
               // The attribution adds the safe area itself.
