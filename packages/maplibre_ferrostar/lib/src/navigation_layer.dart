@@ -265,6 +265,9 @@ class _NavigationLayerState extends State<NavigationLayer> {
                 // can also break the arrow: on web with WebAssembly, Flutter
                 // 3.47 mixes up the sizes of two PNGs it encodes at once.
                 showHeading: false,
+                // While the camera turns with the user, the arrow points up. The
+                // map would tilt it by up to 12 degrees on a pitched map.
+                rotateIcon: !_isTracking,
                 icon: .bytes(_arrow!, pixelRatio: _arrowPixelRatio),
               ),
             ),
