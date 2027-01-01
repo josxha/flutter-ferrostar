@@ -14,8 +14,10 @@ Plans a route and navigates along it. Before the start, choose:
 CI publishes it to
 <https://josxha.github.io/flutter-ferrostar/>.
 
-<img src="../docs/screenshots/start.webp" width="250" alt="Options before the start">
-<img src="../docs/screenshots/wide.webp" width="600" alt="Navigation on a wide screen">
+<p>
+  <img src="../docs/screenshots/start.webp" width="240" alt="Options before the start">
+  <img src="../docs/screenshots/wide.webp" width="500" alt="Navigation on a wide screen">
+</p>
 
 _© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
 [VersaTiles](https://versatiles.org), [OpenFreeMap](https://openfreemap.org)_
