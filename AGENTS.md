@@ -21,6 +21,15 @@ workspace.
 - `example/`: the app of all packages, published to GitHub Pages by
   `example.yml`. The Flutter packages only have an `example/example.md` that
   links to it.
+  - `lib/start_page.dart`, `lib/start_panel.dart`: the options before the start.
+    `lib/trip_options.dart` lists the routes, maps, services and languages.
+  - `lib/routing.dart`: requests routes from the public servers of FOSSGIS, and
+    keeps them in memory. It writes the instructions for OSRM itself.
+  - `lib/navigation_page.dart`: the navigation with rerouting.
+    `lib/device_locations.dart` has the GPS, `lib/voice.dart` the speech.
+  - `assets/salzburg.json`: a response of Valhalla, for the first route and the
+    integration test.
+- `docs/screenshots/`: the images of the README files.
 
 ## Commands
 
@@ -32,6 +41,8 @@ cd packages/ferrostar && dart test -p vm                         # needs rustup
 tool/build_web.sh              # before the web and Flutter tests, and after a change in rust/
 cd packages/ferrostar && dart test -p chrome -c dart2js,dart2wasm
 cd packages/flutter_ferrostar && flutter test
+cd packages/maplibre_ferrostar && flutter test
+cd example && flutter test
 cd example && flutter test integration_test/navigation_test.dart -d linux  # or another device
 cd example && flutter build web --wasm                           # after tool/build_web.sh
 cd packages/ferrostar/rust && cargo fmt && cargo clippy --all-targets -- -D warnings
@@ -86,3 +97,5 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 
 - Conventional commits (`feat: …`, `fix: …`).
 - User-visible changes get an entry in the `CHANGELOG.md` of the package.
+- README files are for users of the packages and the app. How the repository is
+  organized and works belongs here.
