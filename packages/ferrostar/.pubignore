@@ -1,0 +1,2 @@
+# Replaces the .gitignore of this folder, so that lib/assets/ is published.
+rust/target/

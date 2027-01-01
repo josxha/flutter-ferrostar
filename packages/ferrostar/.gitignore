@@ -1,0 +1,2 @@
+# Built by tool/build_web.sh. The .pubignore next to this file lets pub.dev have it.
+lib/assets/

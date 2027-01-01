@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # The minimum version.
+      - uses: dart-lang/setup-dart@v1
+        with: { sdk: 3.13.0 }
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: cargo fmt --check
+        working-directory: packages/ferrostar/rust
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: packages/ferrostar/rust
+      - name: Check the licenses
+        run: |
+          dart tool/update_license.dart
+          git diff --exit-code packages/ferrostar/LICENSE
+
+  test:
+    name: Test on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, macos-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { working-directory: packages/ferrostar } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart test -p vm
+
+  web:
+    name: Test on web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - uses: ./.github/actions/build-web
+      - run: dart test -p chrome -c dart2js,dart2wasm
+        working-directory: packages/ferrostar
+      - run: dart pub publish --dry-run
+        working-directory: packages/ferrostar
