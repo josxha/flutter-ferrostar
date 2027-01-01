@@ -1,0 +1,21 @@
+name: Publish to pub.dev
+
+on:
+  push: { tags: ['ferrostar-v[0-9]+.[0-9]+.[0-9]+*'] }
+
+jobs:
+  publish:
+    name: Publish ferrostar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # setup-dart signs in to pub.dev with the OIDC token.
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+      - name: Check the version
+        run: grep -qx "version: ${GITHUB_REF_NAME#ferrostar-v}" packages/ferrostar/pubspec.yaml
+      - run: dart pub get
+      - uses: ./.github/actions/build-web
+      - run: dart pub publish --force
+        working-directory: packages/ferrostar

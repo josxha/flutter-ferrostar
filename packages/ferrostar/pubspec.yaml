@@ -1,0 +1,43 @@
+name: ferrostar
+description: "Turn-by-turn navigation for Dart and Flutter with the Ferrostar engine: progress, instructions, step advance and off-route detection."
+version: 0.1.0-dev.1
+repository: https://github.com/josxha/dart-ferrostar
+issue_tracker: https://github.com/josxha/dart-ferrostar/issues
+
+topics: [navigation, routing, maps, ffi]
+
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace
+
+dependencies:
+  code_assets: ^2.1.0
+  crypto: ^3.0.6
+  ffi: ^2.1.4
+  hooks: ^2.2.0
+  meta: ^1.17.0
+  native_toolchain_rust: ^1.1.2
+
+dev_dependencies:
+  test: ^1.26.0
+  very_good_analysis: ^10.0.0
+
+# Flutter bundles these files in web apps. The package itself does not depend
+# on Flutter. tool/build_web.sh builds them, they are not in git.
+flutter:
+  assets:
+    # ignore: asset_does_not_exist
+    - path: lib/assets/ferrostar_dart.js
+      platforms: [web]
+    # ignore: asset_does_not_exist
+    - path: lib/assets/ferrostar_dart_bg.wasm
+      platforms: [web]

@@ -1,0 +1,66 @@
+name: Native libraries
+
+# Builds the library for every target. A tag `native-v{version}` publishes them
+# as a GitHub release for the build hook of the package.
+on:
+  push: { tags: ['native-v*'] }
+  pull_request:
+    paths: [packages/ferrostar/rust/**, .github/workflows/native.yml]
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build for ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: android, os: ubuntu-latest }
+          # The oldest image, so that the libraries run with an old glibc.
+          - { platform: linux, os: ubuntu-22.04 }
+          - { platform: apple, os: macos-latest }
+          - { platform: windows, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - run: tool/build_native.sh ${{ matrix.platform }} dist
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.platform }}
+          path: dist
+          if-no-files-found: error
+
+  release:
+    name: Publish
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the version
+        run: grep -qx "version = \"${GITHUB_REF_NAME#native-v}\"" packages/ferrostar/rust/Cargo.toml
+      - uses: actions/download-artifact@v8
+        with: { path: dist, merge-multiple: true }
+      - name: Create the release
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --verify-tag --latest=false \
+            --title "Native libraries ${GITHUB_REF_NAME#native-v}" \
+            --notes "The libraries that the build hook of the ferrostar package downloads."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

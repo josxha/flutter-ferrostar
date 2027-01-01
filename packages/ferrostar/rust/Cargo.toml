@@ -1,0 +1,28 @@
+[package]
+name = "ferrostar_dart"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-3-Clause"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: a route keeps its exact coordinates on the way through Dart.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ferrostar = { version = "=0.61.0", default-features = false, features = ["std"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+ferrostar = { version = "=0.61.0", default-features = false, features = ["wasm_js"] }
+# Must match the version of wasm-bindgen-cli in tool/build_web.sh.
+wasm-bindgen = "=0.2.132"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = "s"
+strip = true

@@ -1,0 +1,17 @@
+name: ferrostar_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - packages/ferrostar
+
+dev_dependencies:
+  very_good_analysis: ^10.0.0
+
+# Build the library from packages/ferrostar/rust instead of downloading it.
+hooks:
+  user_defines:
+    ferrostar:
+      local_build: true
