@@ -9,6 +9,13 @@ For a complete navigation on a MapLibre map, use
 
 [Try the example app](https://josxha.github.io/flutter-ferrostar/)
 
+<p>
+  <img src="../../docs/screenshots/navigation.webp" width="240" alt="Navigation through a roundabout">
+</p>
+
+_© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
+[VersaTiles](https://versatiles.org)_
+
 ## Navigate
 
 `NavigationController` follows a route with a stream of locations:

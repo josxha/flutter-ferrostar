@@ -1,11 +1,13 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_ferrostar/flutter_ferrostar.dart';
-import 'package:maplibre/maplibre.dart' as maplibre show UserLocation;
 import 'package:maplibre/maplibre.dart' hide UserLocation;
+import 'package:maplibre_ferrostar/src/user_arrow.dart';
+import 'package:maplibre_ferrostar/src/user_motion.dart';
 
 /// What the camera of a [NavigationLayer] shows.
 enum NavigationCamera {
@@ -50,7 +52,14 @@ class const NavigationLayer({
   State<NavigationLayer> createState() => _NavigationLayerState();
 }
 
-class _NavigationLayerState extends State<NavigationLayer> {
+class _NavigationLayerState extends State<NavigationLayer>
+    with SingleTickerProviderStateMixin {
+  /// The usual time between two locations, for a steady movement.
+  static const _glideSeconds = 1.0;
+
+  /// How fast the camera catches up with the user when it starts to track.
+  static const _catchUpSeconds = 0.25;
+
   /// The route that [_line] shows.
   NavigationRoute? _route;
   List<Feature<LineString>> _line = const [];
@@ -69,10 +78,24 @@ class _NavigationLayerState extends State<NavigationLayer> {
   Uint8List? _arrow;
   Color? _arrowColor;
 
-  /// The locations of the trip, starting with the current one.
-  late Stream<maplibre.UserLocation> _locations = _locationsOf(
-    widget.controller,
-  );
+  RoutePath? _path;
+  UserLocation? _location;
+  final _motion = UserMotion();
+
+  /// The user as the map shows it.
+  final _shown = ValueNotifier<UserPose?>(null);
+
+  /// How far [_shown] is on the way to [_location], from 0 to 1.
+  double _progress = 1;
+
+  /// Runs until the user and the camera arrived.
+  late final Ticker _ticker = createTicker(_onTick);
+  Duration _lastTick = .zero;
+
+  /// How many degrees the tracking camera is still away from the user.
+  double _offsetLat = 0;
+  double _offsetLng = 0;
+  double _offsetBearing = 0;
 
   @override
   void initState() {
@@ -94,7 +117,6 @@ class _NavigationLayerState extends State<NavigationLayer> {
     if (widget.controller != old.controller) {
       old.controller.removeListener(_onTrip);
       widget.controller.addListener(_onTrip);
-      _locations = _locationsOf(widget.controller);
       _readTrip();
     }
     if (widget.style.routeColor != old.style.routeColor) {
@@ -103,6 +125,7 @@ class _NavigationLayerState extends State<NavigationLayer> {
     if (widget.controller != old.controller ||
         widget.camera != old.camera ||
         widget.zoom != old.zoom ||
+        widget.alignment != old.alignment ||
         widget.pitch != old.pitch) {
       _moveCamera();
     }
@@ -111,6 +134,8 @@ class _NavigationLayerState extends State<NavigationLayer> {
   @override
   void dispose() {
     widget.controller.removeListener(_onTrip);
+    _ticker.dispose();
+    _shown.dispose();
     super.dispose();
   }
 
@@ -132,6 +157,7 @@ class _NavigationLayerState extends State<NavigationLayer> {
       _route = route;
       _previous = _current = null;
       _traveled = const [];
+      _path = route == null ? null : RoutePath(route);
       _line = route == null ? const [] : [_feature(route.geometry)];
       _destination = [
         if (route?.geometry.lastOrNull case final end?)
@@ -140,6 +166,7 @@ class _NavigationLayerState extends State<NavigationLayer> {
     }
     final state = controller.state;
     if (state == _current) return;
+    _moveUser(controller.location, state);
     _previous = _current;
     _current = state;
     // The user is still gliding from the previous location to the current one.
@@ -149,6 +176,81 @@ class _NavigationLayerState extends State<NavigationLayer> {
         previous.deviation is NoDeviation) {
       _traveled = [_feature(_traveledLine(route, previous))];
     }
+  }
+
+  void _moveUser(UserLocation? location, TripState? state) {
+    if (location == null || location == _location) return;
+    _location = location;
+    _motion.moveTo(
+      location,
+      shown: _shown.value,
+      progress: _progress,
+      path: _path,
+      distance: _path?.distanceOf(state),
+    );
+    if (_shown.value == null) {
+      _progress = 1;
+      _shown.value = _motion.at(1);
+    } else {
+      _progress = 0;
+      _startTicker();
+    }
+  }
+
+  void _startTicker() {
+    if (_ticker.isActive) return;
+    _lastTick = .zero;
+    _ticker.start();
+  }
+
+  void _onTick(Duration elapsed) {
+    final seconds =
+        (elapsed - _lastTick).inMicroseconds / Duration.microsecondsPerSecond;
+    _lastTick = elapsed;
+    _progress = MediaQuery.maybeDisableAnimationsOf(context) ?? false
+        ? 1
+        : min(1, _progress + seconds / _glideSeconds);
+    _shown.value = _motion.at(_progress);
+    final hasArrived = !_isTracking || _trackUser(seconds);
+    if (_progress == 1 && hasArrived) _ticker.stop();
+  }
+
+  /// Moves the camera with the user. Returns whether it has arrived.
+  bool _trackUser(double seconds) {
+    final user = _shown.value;
+    final map = MapController.maybeOf(context);
+    if (user == null || map == null) return true;
+    final left = exp(-seconds / _catchUpSeconds);
+    _offsetLat *= left;
+    _offsetLng *= left;
+    _offsetBearing *= left;
+    final heading = user.heading;
+    unawaited(
+      map.moveCamera(
+        .position(
+          center: Geographic(
+            lon: user.position.lng + _offsetLng,
+            lat: user.position.lat + _offsetLat,
+          ),
+          bearing: heading == null ? null : heading + _offsetBearing,
+          focus: widget.alignment,
+        ),
+      ),
+    );
+    return max(_offsetLat.abs(), _offsetLng.abs()) < 1e-7 &&
+        _offsetBearing.abs() < 0.1;
+  }
+
+  void _startTracking(MapController map) {
+    final user = _shown.value;
+    if (user == null) return;
+    // The user moved on while the camera came.
+    final camera = map.getCamera();
+    _offsetLat = camera.center.lat - user.position.lat;
+    _offsetLng = turn(user.position.lng, camera.center.lon);
+    _offsetBearing = turn(user.heading ?? camera.bearing, camera.bearing);
+    _isTracking = true;
+    _startTicker();
   }
 
   static List<GeographicCoordinate> _traveledLine(
@@ -166,29 +268,26 @@ class _NavigationLayerState extends State<NavigationLayer> {
 
   void _moveCamera() {
     final map = MapController.maybeOf(context);
-    final location = widget.controller.location;
+    final user = _shown.value;
     final route = _route;
     _isTracking = false;
     if (map == null) return;
     final move = ++_moves;
     switch (widget.camera) {
-      case .following when location != null:
+      case .following when user != null:
         unawaited(
           map
               .animateCamera(
                 .position(
-                  center: location.coordinate.toGeographic(),
+                  center: user.position.toGeographic(),
                   zoom: widget.zoom,
-                  bearing: location.course,
+                  bearing: user.heading,
                   pitch: widget.pitch,
                   focus: widget.alignment,
                 ),
               )
               .then((_) {
-                if (!mounted || move != _moves || widget.camera != .following) {
-                  return;
-                }
-                setState(() => _isTracking = true);
+                if (mounted && move == _moves) _startTracking(map);
               }),
         );
       case .overview when route != null:
@@ -219,13 +318,13 @@ class _NavigationLayerState extends State<NavigationLayer> {
       return;
     }
     _moves++;
-    setState(() => _isTracking = false);
+    _isTracking = false;
     widget.onCameraChanged?.call(.free);
   }
 
   Future<void> _loadArrow() async {
     final color = _arrowColor = widget.style.routeColor;
-    final arrow = await _drawArrow(color);
+    final arrow = await drawArrow(color);
     if (mounted && color == _arrowColor) setState(() => _arrow = arrow);
   }
 
@@ -243,6 +342,7 @@ class _NavigationLayerState extends State<NavigationLayer> {
         _RouteLineLayer(list: _line, color: style.routeColor),
         _RouteLineLayer(list: _traveled, color: style.traveledColor),
         CircleLayer(
+          anchor: _belowLabelsAndUser,
           points: _destination,
           radius: const .literal(8),
           color: const .literal(Color(0xFFFFFFFF)),
@@ -250,50 +350,13 @@ class _NavigationLayerState extends State<NavigationLayer> {
           strokeColor: .literal(style.routeBorderColor),
         ),
       ],
-      // Without the arrow, the layer would show a dot first.
-      child: _arrow == null
-          ? null
-          : UserLocationLayer(
-              locations: _locations,
-              // The usual time between two locations, for a steady movement.
-              animationDuration: const Duration(seconds: 1),
-              tracking: _isTracking ? .positionAndHeading : .none,
-              trackingAlignment: _isTracking ? widget.alignment : null,
-              style: UserLocationStyle(
-                color: style.routeColor,
-                // The arrow shows the heading. Drawing the cone for nothing
-                // can also break the arrow: on web with WebAssembly, Flutter
-                // 3.47 mixes up the sizes of two PNGs it encodes at once.
-                showHeading: false,
-                icon: .bytes(_arrow!, pixelRatio: _arrowPixelRatio),
-              ),
-            ),
+      child: switch (_arrow) {
+        null => null,
+        final arrow => UserArrow(user: _shown, image: arrow),
+      },
     );
   }
 }
-
-/// The locations of [controller] for the map, starting with the current one.
-Stream<maplibre.UserLocation> _locationsOf(NavigationController controller) =>
-    Stream.multi((events) {
-      UserLocation? last;
-      void send() {
-        final location = controller.location;
-        if (location == null || location == last) return;
-        last = location;
-        events.add(
-          maplibre.UserLocation(
-            position: location.coordinate.toGeographic(),
-            accuracy: location.horizontalAccuracy,
-            heading: location.course,
-            timestamp: location.timestamp,
-          ),
-        );
-      }
-
-      controller.addListener(send);
-      events.onCancel = () => controller.removeListener(send);
-      send();
-    });
 
 Feature<LineString> _feature(List<GeographicCoordinate> line) => Feature(
   geometry: LineString.from([for (final point in line) point.toGeographic()]),
@@ -302,6 +365,13 @@ Feature<LineString> _feature(List<GeographicCoordinate> line) => Feature(
 extension on GeographicCoordinate {
   Geographic toGeographic() => Geographic(lon: lng, lat: lat);
 }
+
+/// Below the labels of the map, or below the arrow if it has none.
+const _belowLabelsAndUser = LayerAnchor.belowWhere(_isLabelOrUser);
+
+bool _isLabelOrUser(StyleLayer layer) =>
+    layer is SymbolStyleLayer &&
+    (layer.textField.toJson() != '' || UserArrow.isLayer(layer));
 
 /// A line with round corners below the labels of the map, which is wider at
 /// higher zoom levels.
@@ -312,7 +382,7 @@ class const _RouteLineLayer({
   /// Scales the width.
   final double scale = 1,
 }) extends Layer<Feature<LineString>> {
-  this : super(anchor: const LayerAnchor.belowLabels());
+  this : super(anchor: _belowLabelsAndUser);
 
   @override
   StyleLayer createStyleLayer({required String id, required String sourceId}) =>
@@ -342,38 +412,4 @@ class const _RouteLineLayer({
 
   @override
   int get hashCode => Object.hash(super.hashCode, color, scale);
-}
-
-const _arrowPixelRatio = 3.0;
-
-/// Draws the user as an arrow that points up, as a PNG.
-Future<Uint8List> _drawArrow(Color color) async {
-  const size = 44.0;
-  final recorder = ui.PictureRecorder();
-  final arrow = Path()
-    ..addPolygon(const [
-      Offset(22, 5),
-      Offset(37, 38),
-      Offset(22, 31),
-      Offset(7, 38),
-    ], true);
-  Canvas(recorder)
-    ..scale(_arrowPixelRatio)
-    ..drawShadow(arrow, const Color(0xFF000000), 2, false)
-    ..drawPath(
-      arrow,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..strokeJoin = StrokeJoin.round,
-    )
-    ..drawPath(arrow, Paint()..color = color);
-  final picture = recorder.endRecording();
-  final pixels = (size * _arrowPixelRatio).round();
-  final image = await picture.toImage(pixels, pixels);
-  picture.dispose();
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  image.dispose();
-  return bytes!.buffer.asUint8List();
 }

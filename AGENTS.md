@@ -59,10 +59,13 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 - **GPS, speech and routing requests are not in the packages.** They would add
   plugins that not every app wants. The packages take a stream of locations and
   callbacks, and the example shows an implementation.
-- **The user layer draws no heading cone.** The arrow replaces it, and Flutter
-  3.47 with `--wasm` gives two PNGs that it encodes at the same time the size of
-  one of them (`Image.toByteData`), which put the arrow 10 px beside the
-  location.
+- **The user moves as in the Android SDK of Ferrostar**: along the route instead
+  of straight from one location to the next, with the direction of the road from
+  5 m behind to 15 m ahead for the arrow and the camera. `UserLocationLayer` of
+  `maplibre` can't do that, so `NavigationLayer` has its own.
+- **The arrow lies flat on the map**, also as on Android. The map turns an
+  upright icon by the direction of east on the screen, which is up to 12 degrees
+  off at a pitch of 50.
 - **Dart 3.13 and Flutter 3.47 are the minimum**, the same as `maplibre`.
 
 ## Releasing

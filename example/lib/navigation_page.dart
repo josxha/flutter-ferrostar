@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:ferrostar_example/main.dart';
 import 'package:ferrostar_example/routing.dart';
+import 'package:ferrostar_example/trip_options.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:maplibre_ferrostar/maplibre_ferrostar.dart';
@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 class const NavigationPage({
   required final NavigationRoute route,
   required final Stream<UserLocation> locations,
-  required final TravelMode mode,
+  required final RouteOptions options,
+  required final MapChoice map,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -21,10 +22,10 @@ class const NavigationPage({
 class _NavigationPageState extends State<NavigationPage> {
   final _tts = FlutterTts();
   late final NavigationController _controller = NavigationController(
-    config: widget.mode.config,
+    config: widget.options.mode.config,
     requestRoute: (from, waypoints) => requestRoute(
       [from.coordinate, for (final waypoint in waypoints) waypoint.coordinate],
-      mode: widget.mode,
+      widget.options,
       course: from.course,
     ),
     onSpokenInstruction: (instruction) => unawaited(_speak(instruction.text)),
@@ -63,7 +64,7 @@ class _NavigationPageState extends State<NavigationPage> {
   // flutter_tts has no Linux version.
   Future<void> _speak(String text) async {
     try {
-      await _tts.setLanguage('en-US');
+      await _tts.setLanguage(widget.options.language.tag);
       await _tts.speak(text);
     } on MissingPluginException catch (_) {}
   }
@@ -83,12 +84,14 @@ class _NavigationPageState extends State<NavigationPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == .dark;
+    final map = widget.map;
     return Scaffold(
       body: NavigationView(
         controller: _controller,
-        mapStyle: mapStyleOf(context),
-        style: isDark ? NavigationStyle.dark : const NavigationStyle(),
+        mapStyle: map.style,
+        zoom: map.zoom,
+        pitch: map.pitch,
+        style: map.isDark ? NavigationStyle.dark : const NavigationStyle(),
         onEnd: () => Navigator.of(context).pop(),
       ),
     );

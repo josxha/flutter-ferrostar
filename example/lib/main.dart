@@ -1,5 +1,4 @@
-import 'package:ferrostar_example/planning_page.dart';
-import 'package:maplibre/maplibre.dart' show MapStyle;
+import 'package:ferrostar_example/start_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const ExampleApp());
@@ -12,7 +11,7 @@ class const ExampleApp({super.key}) extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: _theme(.light),
     darkTheme: _theme(.dark),
-    home: const PlanningPage(),
+    home: const StartPage(),
   );
 
   ThemeData _theme(Brightness brightness) => ThemeData(
@@ -22,10 +21,3 @@ class const ExampleApp({super.key}) extends StatelessWidget {
     ),
   );
 }
-
-/// The style of the maps, which needs no API key.
-MapStyle mapStyleOf(BuildContext context) => .url(
-  Theme.of(context).brightness == .dark
-      ? 'https://tiles.versatiles.org/assets/styles/eclipse/style.json'
-      : 'https://tiles.versatiles.org/assets/styles/colorful/style.json',
-);

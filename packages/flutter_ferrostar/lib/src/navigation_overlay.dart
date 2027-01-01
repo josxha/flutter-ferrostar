@@ -103,7 +103,12 @@ class const NavigationOverlay({
         banner,
         buttons,
         const Spacer(),
-        if (roadName != null) Center(child: roadName),
+        if (roadName != null)
+          Padding(
+            // A map shows its attribution in this corner.
+            padding: const .symmetric(horizontal: 36),
+            child: Center(child: roadName),
+          ),
         progress,
       ],
     );

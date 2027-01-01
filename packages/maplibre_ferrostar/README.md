@@ -8,6 +8,14 @@ This is a community package. It is not made by the authors of Ferrostar.
 
 [Try the example app](https://josxha.github.io/flutter-ferrostar/)
 
+<p>
+  <img src="../../docs/screenshots/navigation.webp" width="240" alt="Navigation through a roundabout">
+  <img src="../../docs/screenshots/terrain.webp" width="240" alt="Navigation on imagery with 3D terrain">
+</p>
+
+_© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [VersaTiles](https://versatiles.org),
+[Mapterhorn](https://mapterhorn.com/attribution)_
+
 ## Usage
 
 Set up [maplibre](https://pub.dev/packages/maplibre) for your platforms, then:
