@@ -1,12 +1,15 @@
 name: Publish to pub.dev
 
-# A tag `{package}-v{version}` publishes one package.
+# Publishes the package of a tag `{package}-v{version}`. pub.dev only allows this
+# once the package exists, so the first versions are published by hand. Replace
+# `workflow_dispatch` with the tags after that.
 on:
-  push:
-    tags:
-      - 'ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
-      - 'flutter_ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
-      - 'maplibre_ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+  # push:
+  #   tags:
+  #     - 'ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
+  #     - 'flutter_ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
+  #     - 'maplibre_ferrostar-v[0-9]+.[0-9]+.[0-9]+*'
 
 jobs:
   publish:

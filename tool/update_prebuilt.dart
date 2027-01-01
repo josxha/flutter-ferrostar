@@ -3,7 +3,7 @@ import 'dart:io';
 
 /// Points the build hook to the libraries of a GitHub release.
 ///
-/// Run `dart tool/update_prebuilt.dart native-v0.1.0` after the workflow
+/// Run `dart tool/update_prebuilt.dart native-v0.1.0-dev.1` after the workflow
 /// `native.yml` published the release.
 Future<void> main(List<String> args) async {
   if (args.length != 1) {

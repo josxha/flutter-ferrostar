@@ -5,15 +5,6 @@ Turn-by-turn navigation for Dart and Flutter with the
 
 [Try the example app](https://josxha.github.io/flutter-ferrostar/)
 
-<p>
-  <img src="docs/screenshots/start.webp" width="240" alt="Options before the start">
-  <img src="docs/screenshots/navigation.webp" width="240" alt="Navigation through a roundabout">
-  <img src="docs/screenshots/terrain.webp" width="240" alt="Navigation on imagery with 3D terrain">
-</p>
-
-_© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [VersaTiles](https://versatiles.org),
-[Mapterhorn](https://mapterhorn.com/attribution)_
-
 | Package                                            | Content                                                                 | Needs          |
 |----------------------------------------------------|-------------------------------------------------------------------------|----------------|
 | [ferrostar](packages/ferrostar/)                   | The engine: routes, trip state, simulated drives                        | Dart           |

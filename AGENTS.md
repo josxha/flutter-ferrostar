@@ -29,7 +29,8 @@ workspace.
     `lib/device_locations.dart` has the GPS, `lib/voice.dart` the speech.
   - `assets/salzburg.json`: a response of Valhalla, for the first route and the
     integration test.
-- `docs/screenshots/`: the images of the README files.
+- `screenshots/` of the Flutter packages: the images of their README files.
+  pub.dev shows them too, as they are in the `pubspec.yaml`.
 
 ## Commands
 
@@ -81,17 +82,20 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 
 ## Releasing
 
-1. If the crate changed, push the tag `native-v{version}` with the version of
-   `rust/Cargo.toml`. `native.yml` publishes the libraries.
+1. If the crate changed, raise the version of `rust/Cargo.toml` and push the tag
+   `native-v{version}` with it. `native.yml` publishes the libraries. The crate
+   has its own version, and stays a `-dev` version as long as the packages are.
 2. Run `dart tool/update_prebuilt.dart native-v{version}` and commit
    `hook/prebuilt.dart`.
-3. Push the tag `{package}-v{version}` with the version of its `pubspec.yaml`:
-   first `ferrostar`, then `flutter_ferrostar`, then `maplibre_ferrostar`.
-   `publish.yml` publishes the package, and builds the WebAssembly module for
-   `ferrostar`. This needs automated publishing with the tag pattern
-   `{package}-v{{version}}` on pub.dev, which is only possible once the package
-   exists. Publish the first versions by hand: run `tool/build_web.sh`, then
+3. Publish `ferrostar`, then `flutter_ferrostar`, then `maplibre_ferrostar`. The
+   first version of each is published by hand, as pub.dev needs the package to
+   exist for automated publishing: run `tool/build_web.sh`, then
    `dart pub publish` in each package.
+
+`publish.yml` can publish a package from the tag `{package}-v{version}`, and
+builds the WebAssembly module for `ferrostar`. Its tags are commented out until
+the packages exist. To turn it on, enable automated publishing on pub.dev with
+the tag pattern `{package}-v{{version}}`, then restore the tags.
 
 ## Conventions
 

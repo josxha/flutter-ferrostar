@@ -9,8 +9,8 @@ This is a community package. It is not made by the authors of Ferrostar.
 [Try the example app](https://josxha.github.io/flutter-ferrostar/)
 
 <p>
-  <img src="../../docs/screenshots/navigation.webp" width="240" alt="Navigation through a roundabout">
-  <img src="../../docs/screenshots/terrain.webp" width="240" alt="Navigation on imagery with 3D terrain">
+  <img src="screenshots/terrain.webp" width="176" alt="Navigation on imagery with 3D terrain">
+  <img src="screenshots/wide.webp" width="541" alt="Navigation on a wide screen">
 </p>
 
 _© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [VersaTiles](https://versatiles.org),

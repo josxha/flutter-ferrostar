@@ -6,6 +6,10 @@ issue_tracker: https://github.com/josxha/flutter-ferrostar/issues
 
 topics: [navigation, routing, maps]
 
+screenshots:
+  - description: Navigation through a roundabout
+    path: screenshots/navigation.webp
+
 platforms:
   android:
   ios:
