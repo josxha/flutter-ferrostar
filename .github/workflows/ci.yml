@@ -49,6 +49,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtk-3-dev libepoxy-dev \
             libvulkan1 libvulkan-dev mesa-vulkan-drivers xvfb
+      # Flutter needs the web files of the engine on every platform. These
+      # builds don't use them, so they can be empty.
+      - run: |
+          mkdir -p packages/ferrostar/lib/assets
+          touch packages/ferrostar/lib/assets/ferrostar_dart{.js,_bg.wasm}
+        shell: bash
       - run: flutter pub get
       - run: flutter test
         working-directory: packages/flutter_ferrostar
@@ -70,6 +76,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with: { cache: true }
+      # Flutter needs the web files of the engine on every platform. These
+      # builds don't use them, so they can be empty.
+      - run: |
+          mkdir -p packages/ferrostar/lib/assets
+          touch packages/ferrostar/lib/assets/ferrostar_dart{.js,_bg.wasm}
+        shell: bash
       - run: flutter build ${{ matrix.command }}
         working-directory: example
 

@@ -29,7 +29,7 @@ flutter pub get
 dart format .
 dart analyze --fatal-infos
 cd packages/ferrostar && dart test -p vm                         # needs rustup
-tool/build_web.sh              # before the web tests, and after a change in rust/
+tool/build_web.sh              # before the web and Flutter tests, and after a change in rust/
 cd packages/ferrostar && dart test -p chrome -c dart2js,dart2wasm
 cd packages/flutter_ferrostar && flutter test
 cd example && flutter test integration_test/navigation_test.dart -d linux  # or another device
@@ -51,8 +51,9 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 - **The `ferrostar` crate is pinned to an exact version**, because its JSON is
   not a stable API.
 - **The WebAssembly module is not in git.** CI builds it for the web tests and
-  for the release on pub.dev. An app that uses the package from git or a path
-  has to run `tool/build_web.sh` for web, because a hook can't build web files.
+  for the release on pub.dev. A Flutter app that uses the package from git or a
+  path has to run `tool/build_web.sh` once, also for other platforms: Flutter
+  stops if an asset is missing, and a hook can't build web files.
 - **Each package exports the one below it**, so an app needs one dependency and
   one import.
 - **GPS, speech and routing requests are not in the packages.** They would add

@@ -5,7 +5,7 @@ the location of the device. CI publishes it to
 <https://josxha.github.io/flutter-ferrostar/>.
 
 ```bash
-../tool/build_web.sh   # only for web
+../tool/build_web.sh   # once, Flutter needs its files on every platform
 flutter run
 ```
 
