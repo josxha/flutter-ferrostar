@@ -59,9 +59,10 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 - **GPS, speech and routing requests are not in the packages.** They would add
   plugins that not every app wants. The packages take a stream of locations and
   callbacks, and the example shows an implementation.
-- **The user layer waits for its arrow image.** `UserLocationLayer` of `maplibre`
-  0.5.0 draws an icon beside the location if it replaces the larger heading
-  cone.
+- **The user layer draws no heading cone.** The arrow replaces it, and Flutter
+  3.47 with `--wasm` gives two PNGs that it encodes at the same time the size of
+  one of them (`Image.toByteData`), which put the arrow 10 px beside the
+  location.
 - **Dart 3.13 and Flutter 3.47 are the minimum**, the same as `maplibre`.
 
 ## Releasing

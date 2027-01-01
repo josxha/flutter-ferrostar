@@ -68,7 +68,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { platform: Android, os: ubuntu-latest, command: apk --debug }
+          # One ABI, as the Rust builds of all of them fill the disk of the runner.
+          - { platform: Android, os: ubuntu-latest, command: apk --debug --target-platform android-arm64 }
           - { platform: iOS, os: macos-latest, command: ios --debug --no-codesign }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45

@@ -250,9 +250,7 @@ class _NavigationLayerState extends State<NavigationLayer> {
           strokeColor: .literal(style.routeBorderColor),
         ),
       ],
-      // Without the arrow, the layer would show the cone of its heading first.
-      // The map then draws the arrow beside the location, because it keeps
-      // the offset of the larger cone (maplibre 0.5.0).
+      // Without the arrow, the layer would show a dot first.
       child: _arrow == null
           ? null
           : UserLocationLayer(
@@ -263,6 +261,10 @@ class _NavigationLayerState extends State<NavigationLayer> {
               trackingAlignment: _isTracking ? widget.alignment : null,
               style: UserLocationStyle(
                 color: style.routeColor,
+                // The arrow shows the heading. Drawing the cone for nothing
+                // can also break the arrow: on web with WebAssembly, Flutter
+                // 3.47 mixes up the sizes of two PNGs it encodes at once.
+                showHeading: false,
                 icon: .bytes(_arrow!, pixelRatio: _arrowPixelRatio),
               ),
             ),
