@@ -87,10 +87,10 @@ enum ExampleRoute {
     GeographicCoordinate(52.5163, 13.3777),
     GeographicCoordinate(52.5219, 13.4132),
   ),
-  stelvio(
-    'Stelvio Pass',
-    GeographicCoordinate(46.5519, 10.5096),
-    GeographicCoordinate(46.5286, 10.4531),
+  maloja(
+    'Maloja Pass',
+    GeographicCoordinate(46.39115, 9.6664),
+    GeographicCoordinate(46.40305, 9.6956),
   );
 
   const new(this.label, this.start, this.destination);
@@ -122,8 +122,8 @@ enum MapChoice {
   imagery(
     'Mapterhorn imagery in 3D',
     MapStyle.json(_imagery),
-    // The images are not sharp enough for a closer look.
-    zoom: 14.5,
+    // Farther away, as the images are only sharp in and around Switzerland.
+    zoom: 16,
     pitch: 60,
   );
 
@@ -146,8 +146,11 @@ enum MapChoice {
   final double pitch;
 }
 
-/// The imagery of Mapterhorn on its terrain. Deeper tiles than these zoom
-/// levels don't exist everywhere.
+/// The imagery of Mapterhorn on its terrain.
+///
+/// The map shows nothing for a tile that is missing. So `detail`, which only
+/// exists in and around Switzerland, is above `imagery`, and the terrain stops
+/// at the last zoom level that exists everywhere.
 const _imagery = '''
 {
   "version": 8,
@@ -158,6 +161,13 @@ const _imagery = '''
       "tileSize": 512,
       "maxzoom": 13,
       "attribution": "<a href='https://mapterhorn.com/attribution'>© Mapterhorn</a>"
+    },
+    "detail": {
+      "type": "raster",
+      "tiles": ["https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp"],
+      "tileSize": 512,
+      "minzoom": 14,
+      "maxzoom": 19
     },
     "terrain": {
       "type": "raster-dem",
@@ -176,7 +186,10 @@ const _imagery = '''
     "horizon-fog-blend": 0.5,
     "fog-ground-blend": 0.8
   },
-  "layers": [{"id": "imagery", "type": "raster", "source": "imagery"}]
+  "layers": [
+    {"id": "imagery", "type": "raster", "source": "imagery"},
+    {"id": "detail", "type": "raster", "source": "detail"}
+  ]
 }
 ''';
 
