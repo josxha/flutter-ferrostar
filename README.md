@@ -4,14 +4,24 @@ An experiment: turn-by-turn navigation for Dart and Flutter with the
 [Ferrostar](https://github.com/stadiamaps/ferrostar) engine, which is written in
 Rust.
 
-**It works, but it will not be published on pub.dev.** A new navigation engine
-in pure Dart will follow in its own repository. It takes some ideas from
-Ferrostar, but it is not Ferrostar, so it will have another name. This page
-compares the ways to use Ferrostar from Dart.
-
 [Try the example app](https://josxha.github.io/flutter-ferrostar/)
 
 This is a community project. It is not made by the authors of Ferrostar.
+
+## TL;DR
+
+- **It works, but it will not be published on pub.dev.** A new navigation engine
+  in pure Dart will follow in its own repository. It takes some ideas from
+  Ferrostar, but it is not Ferrostar, so it will have another name.
+- **The hard part is the connection between Dart and Rust, not the navigation.**
+  No generator covers Ferrostar on native platforms and web. Own bindings do, but
+  every feature takes extra code in Rust and Dart.
+- **The engine is small, and Dart is fast enough for it.** In pure Dart, the same
+  code runs on all platforms, without native libraries or a WebAssembly module.
+- **The price:** improvements of Ferrostar no longer arrive with an update.
+
+Ferrostar itself is a good choice for native Android and iOS apps and for
+websites. Thanks to its authors for the work we could build on and learn from.
 
 ## What works
 
@@ -148,16 +158,3 @@ Limitations:
 
 We used Ferrostar 0.61, uniffi-dart 0.2.1 and flutter_rust_bridge 2.13 in January
 2027. All times are from a Linux desktop with compiled Dart code.
-
-## Conclusion
-
-Most of the work and the complexity came from the connection between Dart and
-Rust, not from the navigation. The engine is small, and Dart is fast enough for
-it. In pure Dart, the same code runs on all platforms, without native libraries,
-a WebAssembly module or a build hook, and an app can replace any part of it
-with a Dart class.
-
-The price is that improvements of Ferrostar no longer arrive with an update.
-
-Ferrostar itself is a good choice for native Android and iOS apps and for the
-web. Thanks to its authors for the work we could build on and learn from.
