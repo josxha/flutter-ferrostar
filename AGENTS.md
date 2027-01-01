@@ -81,8 +81,9 @@ dart tool/update_license.dart  # after a change of Cargo.lock
 
 ## Releasing
 
-1. If the crate changed, push the tag `native-v{version}` with the version of
-   `rust/Cargo.toml`. `native.yml` publishes the libraries.
+1. If the crate changed, raise the version of `rust/Cargo.toml` and push the tag
+   `native-v{version}` with it. `native.yml` publishes the libraries. The crate
+   has its own version, and stays a `-dev` version as long as the packages are.
 2. Run `dart tool/update_prebuilt.dart native-v{version}` and commit
    `hook/prebuilt.dart`.
 3. Push the tag `{package}-v{version}` with the version of its `pubspec.yaml`:
